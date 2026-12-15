@@ -44,6 +44,7 @@ body {
   background: #000;
   color: var(--ink);
   overflow: hidden;
+  overscroll-behavior: none;
   touch-action: manipulation;
 }
 
@@ -582,8 +583,10 @@ a {
 .skip-button {
   position: fixed;
   z-index: 28;
-  right: 1.25rem;
+  right: calc(1.25rem + env(safe-area-inset-right));
   bottom: calc(1.15rem + env(safe-area-inset-bottom));
+  min-height: 44px;
+  min-width: 44px;
   padding: 0.7rem 1.1rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -756,8 +759,8 @@ a {
 
   .icon-link,
   .icon-button {
-    width: 2.2rem;
-    height: 2.2rem;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -938,5 +941,193 @@ a {
     left: 12.25rem;
     right: 1.25rem;
     max-width: none;
+  }
+}
+
+.mobile-sheet-root {
+  display: none;
+}
+
+.mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.mobile-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 0;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: rgba(11, 11, 11, 0.94);
+  color: #fff;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.4);
+  padding-bottom: env(safe-area-inset-bottom);
+  touch-action: none;
+}
+
+.mobile-sheet-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  flex: none;
+  touch-action: none;
+}
+
+.mobile-sheet .panel-grabber {
+  display: block;
+  position: static;
+  transform: none;
+  width: 2.6rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.mobile-sheet-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 1rem 1rem;
+  min-height: 0;
+}
+
+.mobile-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mobile-sheet h2 {
+  margin: 0.15rem 0 0.55rem;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.mobile-sheet-bar h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mobile-sheet-fact {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.mobile-sheet-fact span {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.mobile-sheet .catalog-list {
+  padding: 0;
+}
+
+.mobile-sheet .search {
+  width: 100%;
+  margin: 0.35rem 0 0.55rem;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.mobile-sheet .catalog-list button {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+}
+
+.mobile-sheet .cat-name,
+.mobile-sheet h2,
+.mobile-sheet-fact {
+  overflow-wrap: anywhere;
+}
+
+.mobile-sheet .text-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 768px), (max-height: 520px) and (max-width: 940px) {
+  .catalog,
+  .object-panel {
+    display: none !important;
+  }
+
+  .objects-launcher {
+    display: inline-flex;
+    z-index: 16;
+    left: calc(0.75rem + env(safe-area-inset-left));
+    bottom: calc(0.7rem + env(safe-area-inset-bottom));
+    min-height: 44px;
+  }
+
+  .mobile-sheet-root {
+    display: block;
+  }
+
+  .app-header {
+    padding:
+      calc(0.35rem + env(safe-area-inset-top))
+      calc(0.45rem + env(safe-area-inset-right))
+      0.1rem
+      calc(0.7rem + env(safe-area-inset-left));
+  }
+
+  .main-title {
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+  }
+
+  .header-right .text-link,
+  .icon-link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-footer,
+  .app.has-catalog .app-footer,
+  .app.has-panel .app-footer,
+  .app.has-catalog.has-panel .app-footer {
+    left: calc(8.6rem + env(safe-area-inset-left));
+    right: calc(0.6rem + env(safe-area-inset-right));
+    bottom: calc(0.7rem + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+
+  .app.has-catalog .app-footer {
+    opacity: 0;
+  }
+
+  .marker-label {
+    font-size: 13px;
+    line-height: 1.2;
+    max-width: 34vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0.15rem 0.3rem;
   }
 }

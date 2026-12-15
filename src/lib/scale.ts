@@ -17,6 +17,31 @@ export const R_INNER = 3.4;
 export const R_OUTER = 48;
 
 export const OVERVIEW_CAMERA: [number, number, number] = [74, 40, 60];
+
+function isPhoneViewport(width: number, height: number): boolean {
+  return width <= 768 || (height <= 520 && width <= 940);
+}
+
+/**
+ * On a phone the same desktop overview is either cropped or a tiny cluster.
+ * `maxPerp` is the largest distance of an object from the overview view axis.
+ * Place the camera so that object sits at about 84% of the tighter field of
+ * view: every object stays on screen, and the map still fills the phone.
+ */
+export function overviewForViewport(width: number, height: number, maxPerp = 32): [number, number, number] {
+  if (!isPhoneViewport(width, height) || width < 2 || height < 2) return [...OVERVIEW_CAMERA];
+  const tanV = Math.tan((46 * Math.PI) / 180 / 2);
+  const tanH = tanV * (width / height);
+  const limit = Math.min(tanV, Math.max(tanH, 0.05)) * 0.84;
+  const dist = Math.max(maxPerp, 12) / limit;
+  const base = Math.hypot(OVERVIEW_CAMERA[0], OVERVIEW_CAMERA[1], OVERVIEW_CAMERA[2]);
+  const scale = dist / base;
+  return [OVERVIEW_CAMERA[0] * scale, OVERVIEW_CAMERA[1] * scale, OVERVIEW_CAMERA[2] * scale];
+}
+
+export function zoomLimits(width: number, height: number): { min: number; max: number } {
+  return isPhoneViewport(width, height) ? { min: 3, max: 640 } : { min: 1.4, max: 170 };
+}
 /** The overview looks at the Earth. Side panels shift the projection, not this target. */
 export const OVERVIEW_TARGET: [number, number, number] = [0, 0, 0];
 export const INTRO_CAMERA: [number, number, number] = [2.15, 1.25, 5.35];
