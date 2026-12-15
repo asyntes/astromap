@@ -344,6 +344,13 @@ a {
   box-shadow: inset 2px 0 0 var(--gold);
 }
 
+.catalog-list button.no-code {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'name'
+    'dist';
+}
+
 .cat-code {
   grid-area: code;
   align-self: center;
@@ -607,10 +614,6 @@ a {
 
   .main-title {
     letter-spacing: 0.08em;
-  }
-
-  .site-link {
-    display: none;
   }
 
   .catalog,

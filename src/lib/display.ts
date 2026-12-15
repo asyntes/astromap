@@ -144,9 +144,36 @@ export function formatDec(deg: number): string {
   return `${sign}${d}° ${String(m).padStart(2, '0')}′`;
 }
 
+/** Messier, NGC, IC and Caldwell designations. Anything else (including a vernacular code) is not shown. */
+const CATALOGUE_CODE = /^(?:M\s*\d+|NGC\s*\d+|IC\s*\d+|Caldwell\s*\d+)\b/i;
+
+export function catalogueCode(object: SkyObject): string | null {
+  const code = object.code?.trim();
+  if (!code || !CATALOGUE_CODE.test(code)) return null;
+  return code;
+}
+
+export function displayName(object: SkyObject): string {
+  const written = object.displayName?.trim();
+  if (written) return written;
+  const code = catalogueCode(object);
+  if (!code) return object.commonName;
+  if (code.toLowerCase() === object.commonName.trim().toLowerCase()) return object.commonName;
+  return `${code} ${object.commonName}`;
+}
+
+export function displayParts(object: SkyObject): { code: string | null; name: string; label: string } {
+  const label = displayName(object);
+  const code = catalogueCode(object);
+  if (code && label.toLowerCase().startsWith(code.toLowerCase())) {
+    const name = label.slice(code.length).trim();
+    return { code, name: name || object.commonName, label };
+  }
+  return { code: null, name: label, label };
+}
+
 export function markerTitle(object: SkyObject): string {
-  if (!object.code || object.code === object.commonName) return object.commonName;
-  return `${object.code} · ${object.commonName}`;
+  return displayName(object);
 }
 
 export function markerColor(object: SkyObject): string {
@@ -171,7 +198,8 @@ export function matchesQuery(object: SkyObject, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   const haystack = [
-    object.code,
+    displayName(object),
+    catalogueCode(object),
     object.commonName,
     object.commonNameIt,
     object.catalogue,

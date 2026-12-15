@@ -17,7 +17,8 @@ export const R_INNER = 3.4;
 export const R_OUTER = 48;
 
 export const OVERVIEW_CAMERA: [number, number, number] = [74, 40, 60];
-export const OVERVIEW_TARGET: [number, number, number] = [8, 6, 0];
+/** The overview looks at the Earth. Side panels shift the projection, not this target. */
+export const OVERVIEW_TARGET: [number, number, number] = [0, 0, 0];
 export const INTRO_CAMERA: [number, number, number] = [2.15, 1.25, 5.35];
 
 export function clamp01(v: number): number {

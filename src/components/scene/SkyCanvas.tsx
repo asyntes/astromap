@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Stars } from '@react-three/drei';
 import { ACESFilmicToneMapping, PerspectiveCamera, TOUCH, Vector3 } from 'three';
@@ -8,33 +8,39 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { findObject, placedObjects } from '@/src/lib/catalog';
 import type { IntroState } from '@/src/lib/intro';
 import { INTRO_END } from '@/src/lib/intro';
-import {
-  INTRO_CAMERA,
-  OVERVIEW_CAMERA,
-  OVERVIEW_TARGET,
-  segment,
-} from '@/src/lib/scale';
+import { INTRO_CAMERA, OVERVIEW_CAMERA, segment } from '@/src/lib/scale';
+
+export type FrameInsets = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
 import { Earth } from './Earth';
 import { IntroGlobe, ProjectionShafts } from './IntroGlobe';
 import { Markers } from './Markers';
 import { ScaleRings } from './ScaleRings';
 
-function ResponsiveFov() {
+function FrameCamera({ insets }: { insets: FrameInsets }) {
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const narrow = width / Math.max(height, 1) < 0.9;
     camera.fov = narrow ? 62 : 46;
+    // Positive dx/dy move the image right/down so the target sits in the
+    // gap between the object list, the detail panel and the header.
+    const dx = (insets.left - insets.right) / 2;
+    const dy = (insets.top - insets.bottom) / 2;
+    camera.setViewOffset(width, height, -dx, -dy, width, height);
     camera.updateProjectionMatrix();
-  }, [camera, width, height]);
+  }, [camera, width, height, insets.left, insets.right, insets.top, insets.bottom]);
   return null;
 }
 
 const INTRO_CAM = new Vector3(...INTRO_CAMERA);
 const OVERVIEW_CAM = new Vector3(...OVERVIEW_CAMERA);
-const OVERVIEW_LOOK = new Vector3(...OVERVIEW_TARGET);
 const ORIGIN = new Vector3();
 
 function IntroClock({ intro, running }: { intro: React.RefObject<IntroState>; running: boolean }) {
@@ -67,9 +73,8 @@ function CameraRig({
   const mode = useRef<'intro' | 'settle' | 'fly' | 'free'>(animateIntro ? 'intro' : 'free');
   const finished = useRef(false);
   const pose = useRef(new Vector3());
-  const look = useRef(new Vector3());
   const flyCam = useRef(new Vector3(...OVERVIEW_CAMERA));
-  const flyTarget = useRef(new Vector3(...OVERVIEW_TARGET));
+  const flyTarget = useRef(new Vector3());
 
   useEffect(() => {
     const controls = controlsRef.current;
@@ -79,7 +84,7 @@ function CameraRig({
       intro.current.elapsed = 100;
       if (mode.current === 'intro') mode.current = 'settle';
       else if (controls && mode.current === 'free') {
-        controls.target.copy(OVERVIEW_LOOK);
+        controls.target.copy(ORIGIN);
         controls.update();
       }
       return;
@@ -94,7 +99,7 @@ function CameraRig({
     if (!intro.current) return;
     if (!flyKey) {
       flyCam.current.copy(OVERVIEW_CAM);
-      flyTarget.current.copy(OVERVIEW_LOOK);
+      flyTarget.current.copy(ORIGIN);
     } else {
       const object = findObject(flyKey);
       if (!object) return;
@@ -138,9 +143,8 @@ function CameraRig({
     if (mode.current === 'intro') {
       const u = segment(intro.current.elapsed, 1.25, 4.85);
       pose.current.copy(INTRO_CAM).lerp(OVERVIEW_CAM, u);
-      look.current.copy(ORIGIN).lerp(OVERVIEW_LOOK, u);
       camera.position.copy(pose.current);
-      controls.target.copy(look.current);
+      controls.target.copy(ORIGIN);
       controls.enabled = false;
       controls.update();
       if (intro.current.elapsed >= INTRO_END && !finished.current) {
@@ -155,7 +159,7 @@ function CameraRig({
 
     if (mode.current === 'settle') {
       camera.position.lerp(OVERVIEW_CAM, glide);
-      controls.target.lerp(OVERVIEW_LOOK, glide);
+      controls.target.lerp(ORIGIN, glide);
       controls.enabled = false;
       controls.update();
       if (camera.position.distanceTo(OVERVIEW_CAM) < 0.45) {
@@ -189,6 +193,7 @@ export default function SkyCanvas({
   flyKey,
   showStars,
   reduceMotion,
+  frame,
   onSelect,
   onIntroDone,
 }: {
@@ -198,6 +203,7 @@ export default function SkyCanvas({
   flyKey: string | null;
   showStars: boolean;
   reduceMotion: boolean;
+  frame: FrameInsets;
   onSelect: (key: string) => void;
   onIntroDone: () => void;
 }) {
@@ -230,7 +236,7 @@ export default function SkyCanvas({
       <directionalLight position={[-7, -3, -5]} intensity={0.4} color="#8eaddd" />
       <pointLight position={[0, 0, 0]} intensity={3.2} distance={16} decay={2} color="#ffe0a8" />
       <directionalLight position={[1.5, 2.2, 6]} intensity={2.6} color="#fff3d4" />
-      <ResponsiveFov />
+      <FrameCamera insets={frame} />
       {showStars && (
         <Stars radius={120} depth={40} count={1400} factor={2.4} saturation={0} fade speed={0} />
       )}

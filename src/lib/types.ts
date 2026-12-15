@@ -14,6 +14,8 @@ export type SkyObject = {
   slug?: string;
   catalogue?: string;
   commonName: string;
+  /** English label shown on the map. Catalogue objects include their code, for example "M45 Pleiades". */
+  displayName?: string;
   commonNameIt?: string;
   category?: string;
   objectType?: string;

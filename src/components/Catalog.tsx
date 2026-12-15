@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDistanceShort, matchesQuery } from '@/src/lib/display';
+import { displayParts, formatDistanceShort, matchesQuery } from '@/src/lib/display';
 import { placedObjects } from '@/src/lib/catalog';
 
 type CatalogProps = {
@@ -50,19 +50,24 @@ export function Catalog({
         autoComplete="off"
       />
       <ul className="catalog-list">
-        {results.map((object) => (
-          <li key={object.key}>
-            <button
-              type="button"
-              className={object.key === selectedKey ? 'is-selected' : undefined}
-              onClick={() => onSelect(object.key)}
-            >
-              <span className="cat-code">{object.code}</span>
-              <span className="cat-name">{object.commonName}</span>
-              <span className="cat-dist">{formatDistanceShort(object)}</span>
-            </button>
-          </li>
-        ))}
+        {results.map((object) => {
+          const parts = displayParts(object);
+          return (
+            <li key={object.key}>
+              <button
+                type="button"
+                className={[object.key === selectedKey ? 'is-selected' : '', parts.code ? '' : 'no-code']
+                  .filter(Boolean)
+                  .join(' ') || undefined}
+                onClick={() => onSelect(object.key)}
+              >
+                {parts.code && <span className="cat-code">{parts.code}</span>}
+                <span className="cat-name">{parts.name}</span>
+                <span className="cat-dist">{formatDistanceShort(object)}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       {results.length === 0 && <p className="catalog-empty">No objects match.</p>}
       <div className="catalog-foot">

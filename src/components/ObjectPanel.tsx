@@ -4,6 +4,7 @@ import { extraCaption } from '@/src/lib/display';
 import {
   categoryName,
   constellationName,
+  displayParts,
   formatCaptureDates,
   formatDec,
   formatDistance,
@@ -21,6 +22,7 @@ type ObjectPanelProps = {
 
 export function ObjectPanel({ object, onClose, onOpenImage }: ObjectPanelProps) {
   const titleId = 'object-panel-title';
+  const parts = displayParts(object);
   const constellation = constellationName(object.constellation);
   const era = lightTravelEra(object.lightTravelEra);
   const category = categoryName(object.category);
@@ -42,7 +44,7 @@ export function ObjectPanel({ object, onClose, onOpenImage }: ObjectPanelProps) 
       </div>
       <div className="panel-scroll">
         {photos.map((photo) => {
-          const alt = `${photo.caption === object.commonName ? object.commonName : `${object.commonName}, ${photo.caption}`}, photographed with a ZWO Seestar S50 Pro`;
+          const alt = `${photo.caption === object.commonName ? parts.name : `${parts.name}, ${photo.caption}`}, photographed with a ZWO Seestar S50 Pro`;
           return (
             <figure key={photo.src} className="photo-block">
               <button type="button" className="photo-frame" onClick={() => onOpenImage(photo.src, alt)}>
@@ -58,8 +60,8 @@ export function ObjectPanel({ object, onClose, onOpenImage }: ObjectPanelProps) 
         {photos.length === 0 && <p className="muted">No photograph attached.</p>}
 
         {category && <p className="eyebrow">{category}</p>}
-        <p className="panel-code">{object.code}</p>
-        <h2 id={titleId}>{object.commonName}</h2>
+        {parts.code && <p className="panel-code">{parts.code}</p>}
+        <h2 id={titleId}>{parts.code ? parts.name : parts.label}</h2>
         <p className="coords">
           RA {formatRa(object.raDeg)} · Dec {formatDec(object.decDeg)}
           {object.solarSystem ? ' · apparent position when the photo was taken' : ''}
