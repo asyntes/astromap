@@ -1,5 +1,7 @@
 # Sky atlas dataset: Antonio's Seestar S50 Pro captures
 
+The app serves the photographs from `public/images/` (paths in `objects.json` look like `/images/m45.jpg`). This note is the observing log behind that file.
+
 Built on 15 Dec 2026 from the Notion database "Registro oggetti" (collection://42681ff0-b8b5-81c7-8f32-000b701f4272). Notion was only read, never modified.
 
 ## Files
