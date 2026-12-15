@@ -1,0 +1,23 @@
+# dependencies
+node_modules
+
+# next
+.next
+out
+dist
+
+# env and logs
+.env
+.env*.local
+*.log
+npm-debug.log*
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# typescript
+*.tsbuildinfo

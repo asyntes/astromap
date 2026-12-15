@@ -1,0 +1,275 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { OrbitControls, Stars } from '@react-three/drei';
+import { ACESFilmicToneMapping, PerspectiveCamera, TOUCH, Vector3 } from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { findObject, placedObjects } from '@/src/lib/catalog';
+import type { IntroState } from '@/src/lib/intro';
+import { INTRO_END } from '@/src/lib/intro';
+import {
+  INTRO_CAMERA,
+  OVERVIEW_CAMERA,
+  OVERVIEW_TARGET,
+  segment,
+} from '@/src/lib/scale';
+import { Earth } from './Earth';
+import { IntroGlobe, ProjectionShafts } from './IntroGlobe';
+import { Markers } from './Markers';
+import { ScaleRings } from './ScaleRings';
+
+function ResponsiveFov() {
+  const camera = useThree((state) => state.camera);
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const narrow = width / Math.max(height, 1) < 0.9;
+    camera.fov = narrow ? 62 : 46;
+    camera.updateProjectionMatrix();
+  }, [camera, width, height]);
+  return null;
+}
+
+const INTRO_CAM = new Vector3(...INTRO_CAMERA);
+const OVERVIEW_CAM = new Vector3(...OVERVIEW_CAMERA);
+const OVERVIEW_LOOK = new Vector3(...OVERVIEW_TARGET);
+const ORIGIN = new Vector3();
+
+function IntroClock({ intro, running }: { intro: React.RefObject<IntroState>; running: boolean }) {
+  const start = useRef<number | null>(null);
+  useFrame((state) => {
+    if (!running || !intro.current || intro.current.skipped) return;
+    if (start.current == null) start.current = state.clock.elapsedTime;
+    intro.current.elapsed = state.clock.elapsedTime - start.current;
+  });
+  return null;
+}
+
+function CameraRig({
+  intro,
+  animateIntro,
+  flyToken,
+  flyKey,
+  controlsRef,
+  onIntroDone,
+}: {
+  intro: React.RefObject<IntroState>;
+  animateIntro: boolean;
+  flyToken: number;
+  flyKey: string | null;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  onIntroDone: () => void;
+}) {
+  const camera = useThree((state) => state.camera);
+  const gl = useThree((state) => state.gl);
+  const mode = useRef<'intro' | 'settle' | 'fly' | 'free'>(animateIntro ? 'intro' : 'free');
+  const finished = useRef(false);
+  const pose = useRef(new Vector3());
+  const look = useRef(new Vector3());
+  const flyCam = useRef(new Vector3(...OVERVIEW_CAMERA));
+  const flyTarget = useRef(new Vector3(...OVERVIEW_TARGET));
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!intro.current) return;
+    if (!animateIntro) {
+      intro.current.skipped = true;
+      intro.current.elapsed = 100;
+      if (mode.current === 'intro') mode.current = 'settle';
+      else if (controls && mode.current === 'free') {
+        controls.target.copy(OVERVIEW_LOOK);
+        controls.update();
+      }
+      return;
+    }
+    controls?.target.copy(ORIGIN);
+    controls?.update();
+  }, [animateIntro, controlsRef, intro]);
+
+  useEffect(() => {
+    if (flyToken === 0) return;
+    const controls = controlsRef.current;
+    if (!intro.current) return;
+    if (!flyKey) {
+      flyCam.current.copy(OVERVIEW_CAM);
+      flyTarget.current.copy(OVERVIEW_LOOK);
+    } else {
+      const object = findObject(flyKey);
+      if (!object) return;
+      const position = new Vector3(...object.position);
+      const dir = position.clone().normalize();
+      const up = new Vector3(0, 1, 0);
+      const side = new Vector3().crossVectors(dir, up);
+      if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+      side.normalize();
+      const distance = Math.min(28, Math.max(10, position.length() * 0.42));
+      flyTarget.current.copy(position);
+      flyCam.current
+        .copy(position)
+        .addScaledVector(side, distance * 0.9)
+        .addScaledVector(up, distance * 0.5)
+        .addScaledVector(dir, -distance * 0.85);
+    }
+    intro.current.skipped = true;
+    intro.current.elapsed = 100;
+    mode.current = 'fly';
+    if (controls) controls.enabled = false;
+  }, [flyToken, flyKey, controlsRef, intro]);
+
+  useEffect(() => {
+    const element = gl.domElement;
+    const cancel = () => {
+      if (mode.current === 'fly' || mode.current === 'settle') {
+        mode.current = 'free';
+        if (controlsRef.current) controlsRef.current.enabled = true;
+      }
+    };
+    element.addEventListener('pointerdown', cancel);
+    return () => element.removeEventListener('pointerdown', cancel);
+  }, [gl, controlsRef]);
+
+  useFrame((_, dt) => {
+    const controls = controlsRef.current;
+    if (!controls || !intro.current) return;
+    const glide = 1 - Math.exp(-dt * 3.1);
+
+    if (mode.current === 'intro') {
+      const u = segment(intro.current.elapsed, 1.25, 4.85);
+      pose.current.copy(INTRO_CAM).lerp(OVERVIEW_CAM, u);
+      look.current.copy(ORIGIN).lerp(OVERVIEW_LOOK, u);
+      camera.position.copy(pose.current);
+      controls.target.copy(look.current);
+      controls.enabled = false;
+      controls.update();
+      if (intro.current.elapsed >= INTRO_END && !finished.current) {
+        finished.current = true;
+        mode.current = 'free';
+        controls.enabled = true;
+        controls.update();
+        onIntroDone();
+      }
+      return;
+    }
+
+    if (mode.current === 'settle') {
+      camera.position.lerp(OVERVIEW_CAM, glide);
+      controls.target.lerp(OVERVIEW_LOOK, glide);
+      controls.enabled = false;
+      controls.update();
+      if (camera.position.distanceTo(OVERVIEW_CAM) < 0.45) {
+        mode.current = 'free';
+        controls.enabled = true;
+        controls.update();
+      }
+      return;
+    }
+
+    if (mode.current === 'fly') {
+      camera.position.lerp(flyCam.current, glide);
+      controls.target.lerp(flyTarget.current, glide);
+      controls.enabled = false;
+      controls.update();
+      if (camera.position.distanceTo(flyCam.current) < 0.35) {
+        mode.current = 'free';
+        controls.enabled = true;
+        controls.update();
+      }
+    }
+  });
+
+  return null;
+}
+
+export default function SkyCanvas({
+  animateIntro,
+  selectedKey,
+  flyToken,
+  flyKey,
+  showStars,
+  reduceMotion,
+  onSelect,
+  onIntroDone,
+}: {
+  animateIntro: boolean;
+  selectedKey: string | null;
+  flyToken: number;
+  flyKey: string | null;
+  showStars: boolean;
+  reduceMotion: boolean;
+  onSelect: (key: string) => void;
+  onIntroDone: () => void;
+}) {
+  const intro = useRef<IntroState>({ elapsed: animateIntro ? 0 : 100, skipped: !animateIntro });
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+
+  return (
+    <Canvas
+      dpr={[1, 1.75]}
+      camera={{
+        position: animateIntro ? INTRO_CAMERA : OVERVIEW_CAMERA,
+        fov: 46,
+        near: 0.05,
+        far: 500,
+      }}
+      gl={{
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+        toneMapping: ACESFilmicToneMapping,
+      }}
+      onCreated={({ gl }) => {
+        gl.setClearColor('#000000');
+        gl.toneMappingExposure = 1.15;
+      }}
+    >
+      <IntroClock intro={intro} running={animateIntro} />
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[8, 6, 7]} intensity={2.2} color="#fff8ee" />
+      <directionalLight position={[-7, -3, -5]} intensity={0.4} color="#8eaddd" />
+      <pointLight position={[0, 0, 0]} intensity={3.2} distance={16} decay={2} color="#ffe0a8" />
+      <directionalLight position={[1.5, 2.2, 6]} intensity={2.6} color="#fff3d4" />
+      <ResponsiveFov />
+      {showStars && (
+        <Stars radius={120} depth={40} count={1400} factor={2.4} saturation={0} fade speed={0} />
+      )}
+      <Earth />
+      <ScaleRings intro={intro} />
+      <Markers
+        objects={placedObjects}
+        selectedKey={selectedKey}
+        interactive={!animateIntro}
+        reduceMotion={reduceMotion}
+        intro={intro}
+        onSelect={onSelect}
+      />
+      {animateIntro && (
+        <>
+          <IntroGlobe intro={intro} />
+          <ProjectionShafts objects={placedObjects} intro={intro} />
+        </>
+      )}
+      <OrbitControls
+        ref={controlsRef}
+        enabled={false}
+        enableDamping
+        dampingFactor={0.08}
+        enablePan
+        minDistance={1.4}
+        maxDistance={170}
+        rotateSpeed={0.85}
+        zoomSpeed={0.85}
+        touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
+      />
+      <CameraRig
+        intro={intro}
+        animateIntro={animateIntro}
+        flyToken={flyToken}
+        flyKey={flyKey}
+        controlsRef={controlsRef}
+        onIntroDone={onIntroDone}
+      />
+    </Canvas>
+  );
+}

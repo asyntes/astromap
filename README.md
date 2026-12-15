@@ -1,2 +1,57 @@
 # astromap
-A 3D map of the deep-sky objects I photographed from my backyard in southern Italy with a ZWO Seestar S50 Pro, placed at their real distances.
+
+A 3D map of the deep-sky and solar-system objects I photographed from my backyard in southern Italy with a ZWO Seestar S50 Pro. Earth sits at the origin. Every object is placed at its real right ascension, declination and distance.
+
+The distances run from 8.3 light-minutes (the Sun) to about 2.7 million light-years (M33), so the radial scale is logarithmic. The rings are labelled 100 ly, 1,000 ly, 10,000 ly and 1 Mly.
+
+The interface follows [starmonitor](https://github.com/asyntes/starmonitor): black field, glass panels, and a grotesque sans (TeX Gyre Heros, the free extension of Nimbus Sans).
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+```bash
+npm run build
+npm start
+```
+
+`?intro=skip` skips the opening animation. `?object=m45` opens that object (slug, code, or catalogue name).
+
+## Add an object
+
+1. Put a JPEG in `public/images/`. Long side around 2048 px is enough.
+2. Append an object to `data/objects.json`.
+
+The map reads the file directly. No component changes are required. Fields it uses:
+
+| Field | Role |
+| --- | --- |
+| `code`, `commonName` | Marker label and panel title |
+| `slug` | Stable id. Falls back to `code` |
+| `raDeg`, `decDeg` | Direction, degrees, J2000 unless you note otherwise |
+| `distanceLy` | Distance in light-years. Omit it for a solar-system body and set `distanceAu` or `distanceKm` instead, with `solarSystem: true` |
+| `image` | Public path, for example `/images/m42.jpg` |
+| `additionalImages` | Optional `{ "path": "/images/....jpg", "caption": "..." }` |
+| `objectType` | Panel line. A few words (`galaxy`, `planetary`, `emission`, `globular`, `cluster`) also pick the marker colour |
+| `constellation` | Shown as written. Italian names already in the log are translated in `src/lib/display.ts`; an English name is shown as-is |
+| `lightTravelEra` | Shown as written. The current Italian lines are translated in `src/lib/display.ts`; write new ones in English |
+| `captureDates` | `YYYY-MM-DD` strings |
+| `integrationText` | Shown as written. A simple `N frame da M s` log line is translated; otherwise write English |
+| `category` | Small heading. `Sistema solare` is shown as “Solar system” |
+
+Anything else in the JSON is kept for the notes and ignored by the app. See `data/README.md` for how the current rows were measured.
+
+## Deploy
+
+Import the repository on Vercel. The framework preset is Next.js and the default build (`next build`) is enough. No environment variables are required.
+
+The planned hostname is `astromap.asyntes.com`. Point that domain at the Vercel project. Open Graph URLs follow `NEXT_PUBLIC_SITE_URL` when set, otherwise the Vercel production host.
+
+## Font
+
+`public/fonts/` contains Latin subsets of TeX Gyre Heros (GUST Font License). See `public/fonts/NOTICE.txt`.
