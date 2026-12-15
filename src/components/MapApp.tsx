@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { findObject } from '@/src/lib/catalog';
+import type { FrameInsets } from './scene/SkyCanvas';
 import { Catalog } from './Catalog';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -15,6 +16,64 @@ const SkyCanvas = dynamic(() => import('./scene/SkyCanvas'), {
 });
 
 type Phase = 'boot' | 'intro' | 'live';
+
+const ZERO_FRAME: FrameInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+function useFrameInsets(active: boolean, catalogOpen: boolean, panelOpen: boolean): FrameInsets {
+  const [insets, setInsets] = useState<FrameInsets>(ZERO_FRAME);
+
+  useEffect(() => {
+    if (!active) {
+      setInsets(ZERO_FRAME);
+      return;
+    }
+
+    const measure = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left = 0;
+      let right = 0;
+      let top = 0;
+      let bottom = 0;
+      const header = document.querySelector('.app-header');
+      if (header) top = Math.max(0, header.getBoundingClientRect().bottom);
+
+      const cover = (element: Element | null) => {
+        if (!element) return;
+        const rect = element.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const style = getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return;
+        const sheet = rect.width > vw * 0.75 && rect.top > vh * 0.3;
+        if (sheet) {
+          bottom = Math.max(bottom, vh - rect.top);
+          return;
+        }
+        if (rect.left < vw * 0.45) left = Math.max(left, rect.right);
+        if (rect.right > vw * 0.55) right = Math.max(right, vw - rect.left);
+      };
+
+      cover(document.querySelector('.catalog'));
+      cover(document.querySelector('.object-panel'));
+      setInsets((current) =>
+        current.left === left && current.right === right && current.top === top && current.bottom === bottom
+          ? current
+          : { left, right, top, bottom },
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    document.querySelectorAll('.catalog, .object-panel, .app-header').forEach((element) => observer.observe(element));
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [active, catalogOpen, panelOpen]);
+
+  return insets;
+}
 
 export function MapApp() {
   const [phase, setPhase] = useState<Phase>('boot');
@@ -64,6 +123,7 @@ export function MapApp() {
   }, [lightbox, phase, selectedKey]);
 
   const selected = findObject(selectedKey);
+  const frame = useFrameInsets(phase === 'live', catalogOpen, selected !== null);
   const skip = () => setPhase('live');
 
   return (
@@ -72,7 +132,7 @@ export function MapApp() {
       className={`app${selected ? ' has-panel' : ''}${catalogOpen && phase === 'live' ? ' has-catalog' : ''}${phase === 'intro' ? ' is-intro' : ''}`}
     >
       <p className="sr-only">
-        astromap by asyntes. A three-dimensional map of deep-sky and solar-system objects photographed
+        astromap by Asyntes. A three-dimensional map of deep-sky and solar-system objects photographed
         with a ZWO Seestar S50 Pro. Each object sits at its real right ascension, declination and
         distance. The radial scale is logarithmic. Drag to orbit, scroll or pinch to zoom, and use two
         fingers to pan.
@@ -86,6 +146,7 @@ export function MapApp() {
             flyKey={fly.key}
             showStars={stars}
             reduceMotion={reduceMotion}
+            frame={frame}
             onSelect={setSelectedKey}
             onIntroDone={skip}
           />

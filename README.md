@@ -31,7 +31,7 @@ The map reads the file directly. No component changes are required. Fields it us
 
 | Field | Role |
 | --- | --- |
-| `code`, `commonName` | Marker label and panel title |
+| `displayName` | English label on the map, in the list and in the panel. Catalogue objects include the code (`M45 Pleiades`). A single name, such as `Sun`, is shown on its own. If you omit it, a Messier or NGC `code` is prefixed to `commonName`; any other code is not shown |
 | `slug` | Stable id. Falls back to `code` |
 | `raDeg`, `decDeg` | Direction, degrees, J2000 unless you note otherwise |
 | `distanceLy` | Distance in light-years. Omit it for a solar-system body and set `distanceAu` or `distanceKm` instead, with `solarSystem: true` |
