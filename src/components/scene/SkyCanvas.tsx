@@ -8,7 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { findObject, placedObjects } from '@/src/lib/catalog';
 import type { IntroState } from '@/src/lib/intro';
 import { INTRO_END } from '@/src/lib/intro';
-import { INTRO_CAMERA, OVERVIEW_CAMERA, segment } from '@/src/lib/scale';
+import { INTRO_CAMERA, OVERVIEW_CAMERA, cameraFov, overviewForViewport, segment, zoomLimits } from '@/src/lib/scale';
 
 export type FrameInsets = {
   left: number;
@@ -27,8 +27,7 @@ function FrameCamera({ insets }: { insets: FrameInsets }) {
   const height = useThree((state) => state.size.height);
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    const narrow = width / Math.max(height, 1) < 0.9;
-    camera.fov = narrow ? 62 : 46;
+    camera.fov = cameraFov(width, height);
     // Positive dx/dy move the image right/down so the target sits in the
     // gap between the object list, the detail panel and the header.
     const dx = (insets.left - insets.right) / 2;
@@ -70,7 +69,21 @@ function CameraRig({
 }) {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
+  const size = useThree((state) => state.size);
+  const fitted = useRef(new Vector3(...OVERVIEW_CAMERA));
+
+  const fit = () => {
+    const next = overviewForViewport(size.width, size.height);
+    fitted.current.set(next[0], next[1], next[2]);
+    const limits = zoomLimits(size.width, size.height);
+    const controls = controlsRef.current;
+    if (controls) {
+      controls.minDistance = limits.min;
+      controls.maxDistance = limits.max;
+    }
+  };
   const mode = useRef<'intro' | 'settle' | 'fly' | 'free'>(animateIntro ? 'intro' : 'free');
+  const framed = useRef(false);
   const finished = useRef(false);
   const pose = useRef(new Vector3());
   const flyCam = useRef(new Vector3(...OVERVIEW_CAMERA));
@@ -83,22 +96,32 @@ function CameraRig({
       intro.current.skipped = true;
       intro.current.elapsed = 100;
       if (mode.current === 'intro') mode.current = 'settle';
-      else if (controls && mode.current === 'free') {
+      else if (controls && mode.current === 'free' && !framed.current && size.width > 1 && size.height > 1) {
+        const limits = zoomLimits(size.width, size.height);
+        controls.minDistance = limits.min;
+        controls.maxDistance = limits.max;
+        const next = overviewForViewport(size.width, size.height);
+        camera.position.set(next[0], next[1], next[2]);
         controls.target.copy(ORIGIN);
+        controls.enabled = true;
+        gl.domElement.style.touchAction = 'none';
         controls.update();
+        framed.current = true;
       }
       return;
     }
+    framed.current = false;
     controls?.target.copy(ORIGIN);
     controls?.update();
-  }, [animateIntro, controlsRef, intro]);
+  }, [animateIntro, controlsRef, intro, camera, gl, size.width, size.height]);
 
   useEffect(() => {
     if (flyToken === 0) return;
     const controls = controlsRef.current;
     if (!intro.current) return;
     if (!flyKey) {
-      flyCam.current.copy(OVERVIEW_CAM);
+      const next = overviewForViewport(size.width, size.height);
+      flyCam.current.set(next[0], next[1], next[2]);
       flyTarget.current.copy(ORIGIN);
     } else {
       const object = findObject(flyKey);
@@ -109,7 +132,10 @@ function CameraRig({
       const side = new Vector3().crossVectors(dir, up);
       if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
       side.normalize();
-      const distance = Math.min(28, Math.max(10, position.length() * 0.42));
+      const phone = size.width <= 768 || (size.height <= 520 && size.width <= 940);
+      const distance = phone
+        ? Math.min(42, Math.max(18, position.length() * 0.62))
+        : Math.min(28, Math.max(10, position.length() * 0.42));
       flyTarget.current.copy(position);
       flyCam.current
         .copy(position)
@@ -121,7 +147,7 @@ function CameraRig({
     intro.current.elapsed = 100;
     mode.current = 'fly';
     if (controls) controls.enabled = false;
-  }, [flyToken, flyKey, controlsRef, intro]);
+  }, [flyToken, flyKey, controlsRef, intro, size.width, size.height]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -138,11 +164,13 @@ function CameraRig({
   useFrame((_, dt) => {
     const controls = controlsRef.current;
     if (!controls || !intro.current) return;
+    fit();
+    if (gl.domElement.style.touchAction !== 'none') gl.domElement.style.touchAction = 'none';
     const glide = 1 - Math.exp(-dt * 3.1);
 
     if (mode.current === 'intro') {
       const u = segment(intro.current.elapsed, 1.25, 4.85);
-      pose.current.copy(INTRO_CAM).lerp(OVERVIEW_CAM, u);
+      pose.current.copy(INTRO_CAM).lerp(fitted.current, u);
       camera.position.copy(pose.current);
       controls.target.copy(ORIGIN);
       controls.enabled = false;
@@ -151,6 +179,7 @@ function CameraRig({
         finished.current = true;
         mode.current = 'free';
         controls.enabled = true;
+        gl.domElement.style.touchAction = 'none';
         controls.update();
         onIntroDone();
       }
@@ -158,13 +187,14 @@ function CameraRig({
     }
 
     if (mode.current === 'settle') {
-      camera.position.lerp(OVERVIEW_CAM, glide);
+      camera.position.lerp(fitted.current, glide);
       controls.target.lerp(ORIGIN, glide);
       controls.enabled = false;
       controls.update();
-      if (camera.position.distanceTo(OVERVIEW_CAM) < 0.45) {
+      if (camera.position.distanceTo(fitted.current) < 0.8) {
         mode.current = 'free';
         controls.enabled = true;
+        gl.domElement.style.touchAction = 'none';
         controls.update();
       }
       return;
@@ -216,13 +246,14 @@ export default function SkyCanvas({
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
   return (
-    <Canvas
+      <Canvas
+      style={{ touchAction: 'none' }}
       dpr={[1, 1.75]}
       camera={{
         position: animateIntro ? INTRO_CAMERA : OVERVIEW_CAMERA,
         fov: 46,
         near: 0.05,
-        far: 500,
+        far: 2000,
       }}
       gl={{
         antialias: true,
@@ -233,6 +264,7 @@ export default function SkyCanvas({
       onCreated={({ gl }) => {
         gl.setClearColor('#000000');
         gl.toneMappingExposure = 1.15;
+        gl.domElement.style.touchAction = 'none';
       }}
     >
       <IntroClock intro={intro} running={animateIntro} />

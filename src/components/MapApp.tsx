@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { findObject } from '@/src/lib/catalog';
 import type { FrameInsets } from './scene/SkyCanvas';
 import { Catalog } from './Catalog';
+import { MobileSheet } from './MobileSheet';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { Lightbox } from './Lightbox';
@@ -19,71 +20,55 @@ type Phase = 'boot' | 'intro' | 'live';
 
 const ZERO_FRAME: FrameInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 
-function useFrameInsets(active: boolean, catalogOpen: boolean, panelOpen: boolean): FrameInsets {
-  const [insets, setInsets] = useState<FrameInsets>(ZERO_FRAME);
+const MOBILE_QUERY = '(max-width: 768px), (max-height: 520px) and (max-width: 940px)';
 
+function useMobileLayout(): boolean {
+  const [mobile, setMobile] = useState(false);
   useEffect(() => {
-    if (!active) {
-      setInsets(ZERO_FRAME);
+    const query = window.matchMedia(MOBILE_QUERY);
+    const apply = () => setMobile(query.matches);
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
+  return mobile;
+}
+
+/** Keep the map centred in the gap between the header and the bottom chrome, or above an open detail sheet. */
+function useSceneFrame(mobile: boolean, detailOpen: boolean): FrameInsets {
+  const [frame, setFrame] = useState<FrameInsets>(ZERO_FRAME);
+  useEffect(() => {
+    if (!mobile) {
+      setFrame(ZERO_FRAME);
       return;
     }
-
     const measure = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      let left = 0;
-      let right = 0;
-      let top = 0;
+      const header = document.querySelector('.app-header')?.getBoundingClientRect();
+      const top = header ? Math.max(0, Math.round(header.bottom)) : 0;
       let bottom = 0;
-      // On a wide screen the list and the detail panel are overlays. The map
-      // stays centred in the full viewport and does not move when they open.
-      if (vw > 768) {
-        setInsets((current) =>
-          current.left === 0 && current.right === 0 && current.top === 0 && current.bottom === 0
-            ? current
-            : ZERO_FRAME,
-        );
-        return;
+      const sheet = detailOpen ? document.querySelector('.mobile-sheet')?.getBoundingClientRect() : null;
+      if (sheet && sheet.height > 80) {
+        bottom = Math.max(0, Math.round(window.innerHeight - sheet.top));
+      } else {
+        const button = document.querySelector('.objects-launcher')?.getBoundingClientRect();
+        if (button && button.height > 0) bottom = Math.max(0, Math.round(window.innerHeight - button.top));
       }
-
-      const header = document.querySelector('.app-header');
-      if (header) top = Math.max(0, header.getBoundingClientRect().bottom);
-
-      const cover = (element: Element | null) => {
-        if (!element) return;
-        const rect = element.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        const style = getComputedStyle(element);
-        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return;
-        const sheet = rect.width > vw * 0.75 && rect.top > vh * 0.3;
-        if (sheet) {
-          bottom = Math.max(bottom, vh - rect.top);
-          return;
-        }
-        if (rect.left < vw * 0.45) left = Math.max(left, rect.right);
-        if (rect.right > vw * 0.55) right = Math.max(right, vw - rect.left);
-      };
-
-      cover(document.querySelector('.catalog'));
-      cover(document.querySelector('.object-panel'));
-      setInsets((current) =>
-        current.left === left && current.right === right && current.top === top && current.bottom === bottom
+      setFrame((current) =>
+        current.top === top && current.bottom === bottom && current.left === 0 && current.right === 0
           ? current
-          : { left, right, top, bottom },
+          : { left: 0, right: 0, top, bottom },
       );
     };
-
     measure();
     const observer = new ResizeObserver(measure);
-    document.querySelectorAll('.catalog, .object-panel, .app-header').forEach((element) => observer.observe(element));
+    document.querySelectorAll('.app-header, .objects-launcher, .mobile-sheet').forEach((element) => observer.observe(element));
     window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [active, catalogOpen, panelOpen]);
-
-  return insets;
+  }, [mobile, detailOpen]);
+  return frame;
 }
 
 export function MapApp() {
@@ -102,7 +87,7 @@ export function MapApp() {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const linked = findObject(params.get('object'));
       const skip = reduce || params.get('intro') === 'skip' || linked !== null;
-      const mobile = window.matchMedia('(max-width: 768px)').matches;
+      const mobile = window.matchMedia(MOBILE_QUERY).matches;
       setReduceMotion(reduce);
       setCatalogOpen(!mobile);
       if (linked) {
@@ -134,8 +119,15 @@ export function MapApp() {
   }, [lightbox, phase, selectedKey]);
 
   const selected = findObject(selectedKey);
-  const frame = useFrameInsets(phase === 'live', catalogOpen, selected !== null);
+  const mobile = useMobileLayout();
+  const frame = useSceneFrame(mobile, mobile && catalogOpen && phase === 'live' && selected !== null);
   const skip = () => setPhase('live');
+  const openObject = (key: string, flyTo: boolean) => {
+    setSelectedKey(key);
+    setPhase('live');
+    if (flyTo) setFly((current) => ({ token: current.token + 1, key }));
+    if (mobile) setCatalogOpen(true);
+  };
 
   return (
     <div
@@ -158,24 +150,14 @@ export function MapApp() {
             showStars={stars}
             reduceMotion={reduceMotion}
             frame={frame}
-            onSelect={setSelectedKey}
+            onSelect={(key) => openObject(key, mobile)}
             onIntroDone={skip}
           />
         )}
       </div>
-      <Header
-        catalogOpen={catalogOpen}
-        onToggleCatalog={() => {
-          if (phase === 'intro') {
-            setPhase('live');
-            setCatalogOpen(true);
-            return;
-          }
-          setCatalogOpen((open) => !open);
-        }}
-      />
+      <Header />
       <Catalog
-        open={catalogOpen && phase === 'live'}
+        open={!mobile && catalogOpen && phase === 'live'}
         query={query}
         selectedKey={selectedKey}
         stars={stars}
@@ -184,7 +166,7 @@ export function MapApp() {
           setSelectedKey(key);
           setFly((current) => ({ token: current.token + 1, key }));
           setPhase('live');
-          if (window.matchMedia('(max-width: 768px)').matches) setCatalogOpen(false);
+          if (mobile) setCatalogOpen(true);
         }}
         onOverview={() => {
           setFly((current) => ({ token: current.token + 1, key: null }));
@@ -193,7 +175,7 @@ export function MapApp() {
         onStars={setStars}
         onClose={() => setCatalogOpen(false)}
       />
-      {selected && phase !== 'intro' && (
+      {selected && phase !== 'intro' && !mobile && (
         <ObjectPanel
           object={selected}
           onClose={() => setSelectedKey(null)}
@@ -224,6 +206,21 @@ export function MapApp() {
             Skip
           </button>
         </>
+      )}
+      {mobile && (
+        <MobileSheet
+          open={catalogOpen && phase === 'live'}
+          object={selected}
+          query={query}
+          onQuery={setQuery}
+          onOpenObject={(key) => openObject(key, true)}
+          onBack={() => setSelectedKey(null)}
+          onClose={() => {
+            setCatalogOpen(false);
+            setSelectedKey(null);
+          }}
+          onOpenImage={(src, alt) => setLightbox({ src, alt })}
+        />
       )}
       {lightbox && <Lightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}
     </div>

@@ -17,6 +17,38 @@ export const R_INNER = 3.4;
 export const R_OUTER = 48;
 
 export const OVERVIEW_CAMERA: [number, number, number] = [74, 40, 60];
+
+function isPhoneViewport(width: number, height: number): boolean {
+  return width <= 768 || (height <= 520 && width <= 940);
+}
+
+/** Portrait phones use a wider vertical field so the map can fill the width. */
+export function cameraFov(width: number, height: number): number {
+  return width / Math.max(height, 1) < 0.9 ? 62 : 46;
+}
+
+/**
+ * On a phone, place the camera so the 1 Mly ring nearly fills the tighter
+ * screen edge (the width, in portrait) with a small margin. Desktop keeps
+ * the fixed overview.
+ */
+export function overviewForViewport(width: number, height: number): [number, number, number] {
+  if (!isPhoneViewport(width, height) || width < 2 || height < 2) return [...OVERVIEW_CAMERA];
+  const fov = (cameraFov(width, height) * Math.PI) / 180;
+  const tanV = Math.tan(fov / 2);
+  const tanH = tanV * (width / height);
+  const ring = logRadius(1_000_000);
+  const widthFill = 0.92;
+  const heightFill = height < 520 ? 0.62 : 0.9;
+  const dist = Math.max(ring / Math.max(tanH * widthFill, 0.05), ring / Math.max(tanV * heightFill, 0.05));
+  const base = Math.hypot(OVERVIEW_CAMERA[0], OVERVIEW_CAMERA[1], OVERVIEW_CAMERA[2]);
+  const scale = dist / base;
+  return [OVERVIEW_CAMERA[0] * scale, OVERVIEW_CAMERA[1] * scale, OVERVIEW_CAMERA[2] * scale];
+}
+
+export function zoomLimits(width: number, height: number): { min: number; max: number } {
+  return isPhoneViewport(width, height) ? { min: 3, max: 640 } : { min: 1.4, max: 170 };
+}
 /** The overview looks at the Earth. Side panels shift the projection, not this target. */
 export const OVERVIEW_TARGET: [number, number, number] = [0, 0, 0];
 export const INTRO_CAMERA: [number, number, number] = [2.15, 1.25, 5.35];

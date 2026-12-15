@@ -4,12 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 type HeaderProps = {
-  catalogOpen?: boolean;
-  onToggleCatalog?: () => void;
   variant?: 'overlay' | 'solid';
 };
 
-export function Header({ catalogOpen = false, onToggleCatalog, variant = 'overlay' }: HeaderProps) {
+export function Header({ variant = 'overlay' }: HeaderProps) {
   const pathname = usePathname();
   const onPrivacy = pathname === '/privacy';
 
@@ -28,16 +26,6 @@ export function Header({ catalogOpen = false, onToggleCatalog, variant = 'overla
           </p>
         </div>
         <div className="header-right">
-          {onToggleCatalog && (
-            <button
-              type="button"
-              className={`text-link objects-header-toggle${catalogOpen ? ' is-active' : ''}`}
-              aria-expanded={catalogOpen}
-              onClick={onToggleCatalog}
-            >
-              Objects
-            </button>
-          )}
           <Link
             href="/privacy"
             className={`text-link${onPrivacy ? ' is-active' : ''}`}
