@@ -34,6 +34,43 @@ function useMobileLayout(): boolean {
   return mobile;
 }
 
+/** Keep the map centred in the gap between the header and the bottom chrome, or above an open detail sheet. */
+function useSceneFrame(mobile: boolean, detailOpen: boolean): FrameInsets {
+  const [frame, setFrame] = useState<FrameInsets>(ZERO_FRAME);
+  useEffect(() => {
+    if (!mobile) {
+      setFrame(ZERO_FRAME);
+      return;
+    }
+    const measure = () => {
+      const header = document.querySelector('.app-header')?.getBoundingClientRect();
+      const top = header ? Math.max(0, Math.round(header.bottom)) : 0;
+      let bottom = 0;
+      const sheet = detailOpen ? document.querySelector('.mobile-sheet')?.getBoundingClientRect() : null;
+      if (sheet && sheet.height > 80) {
+        bottom = Math.max(0, Math.round(window.innerHeight - sheet.top));
+      } else {
+        const button = document.querySelector('.objects-launcher')?.getBoundingClientRect();
+        if (button && button.height > 0) bottom = Math.max(0, Math.round(window.innerHeight - button.top));
+      }
+      setFrame((current) =>
+        current.top === top && current.bottom === bottom && current.left === 0 && current.right === 0
+          ? current
+          : { left: 0, right: 0, top, bottom },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    document.querySelectorAll('.app-header, .objects-launcher, .mobile-sheet').forEach((element) => observer.observe(element));
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [mobile, detailOpen]);
+  return frame;
+}
+
 export function MapApp() {
   const [phase, setPhase] = useState<Phase>('boot');
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -83,7 +120,7 @@ export function MapApp() {
 
   const selected = findObject(selectedKey);
   const mobile = useMobileLayout();
-  const frame = ZERO_FRAME;
+  const frame = useSceneFrame(mobile, mobile && catalogOpen && phase === 'live' && selected !== null);
   const skip = () => setPhase('live');
   const openObject = (key: string, flyTo: boolean) => {
     setSelectedKey(key);

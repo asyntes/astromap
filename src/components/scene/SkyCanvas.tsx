@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Stars } from '@react-three/drei';
 import { ACESFilmicToneMapping, PerspectiveCamera, TOUCH, Vector3 } from 'three';
@@ -8,7 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { findObject, placedObjects } from '@/src/lib/catalog';
 import type { IntroState } from '@/src/lib/intro';
 import { INTRO_END } from '@/src/lib/intro';
-import { INTRO_CAMERA, OVERVIEW_CAMERA, overviewForViewport, segment, zoomLimits } from '@/src/lib/scale';
+import { INTRO_CAMERA, OVERVIEW_CAMERA, cameraFov, overviewForViewport, segment, zoomLimits } from '@/src/lib/scale';
 
 export type FrameInsets = {
   left: number;
@@ -27,8 +27,7 @@ function FrameCamera({ insets }: { insets: FrameInsets }) {
   const height = useThree((state) => state.size.height);
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    const narrow = width / Math.max(height, 1) < 0.9;
-    camera.fov = narrow ? 62 : 46;
+    camera.fov = cameraFov(width, height);
     // Positive dx/dy move the image right/down so the target sits in the
     // gap between the object list, the detail panel and the header.
     const dx = (insets.left - insets.right) / 2;
@@ -72,20 +71,9 @@ function CameraRig({
   const gl = useThree((state) => state.gl);
   const size = useThree((state) => state.size);
   const fitted = useRef(new Vector3(...OVERVIEW_CAMERA));
-  const maxPerp = useMemo(() => {
-    const axis = new Vector3(...OVERVIEW_CAMERA).normalize();
-    let max = 0;
-    for (const object of placedObjects) {
-      const position = new Vector3(...object.position);
-      const along = axis.dot(position);
-      const perp = Math.sqrt(Math.max(0, position.lengthSq() - along * along));
-      if (perp > max) max = perp;
-    }
-    return max;
-  }, []);
 
   const fit = () => {
-    const next = overviewForViewport(size.width, size.height, maxPerp);
+    const next = overviewForViewport(size.width, size.height);
     fitted.current.set(next[0], next[1], next[2]);
     const limits = zoomLimits(size.width, size.height);
     const controls = controlsRef.current;
@@ -112,7 +100,7 @@ function CameraRig({
         const limits = zoomLimits(size.width, size.height);
         controls.minDistance = limits.min;
         controls.maxDistance = limits.max;
-        const next = overviewForViewport(size.width, size.height, maxPerp);
+        const next = overviewForViewport(size.width, size.height);
         camera.position.set(next[0], next[1], next[2]);
         controls.target.copy(ORIGIN);
         controls.enabled = true;
@@ -132,7 +120,7 @@ function CameraRig({
     const controls = controlsRef.current;
     if (!intro.current) return;
     if (!flyKey) {
-      const next = overviewForViewport(size.width, size.height, maxPerp);
+      const next = overviewForViewport(size.width, size.height);
       flyCam.current.set(next[0], next[1], next[2]);
       flyTarget.current.copy(ORIGIN);
     } else {
@@ -144,7 +132,10 @@ function CameraRig({
       const side = new Vector3().crossVectors(dir, up);
       if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
       side.normalize();
-      const distance = Math.min(28, Math.max(10, position.length() * 0.42));
+      const phone = size.width <= 768 || (size.height <= 520 && size.width <= 940);
+      const distance = phone
+        ? Math.min(42, Math.max(18, position.length() * 0.62))
+        : Math.min(28, Math.max(10, position.length() * 0.42));
       flyTarget.current.copy(position);
       flyCam.current
         .copy(position)

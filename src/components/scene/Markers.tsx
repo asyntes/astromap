@@ -71,32 +71,49 @@ function Marker({
       placed.position.set(object.position[0] * scale, object.position[1] * scale, object.position[2] * scale);
       placed.visible = reveal > 0.012;
     }
+    const phoneView = state.size.width <= 768 || (state.size.height <= 520 && state.size.width <= 940);
+    let worldPerPixel = 0.1;
+    if (group.current && 'fov' in state.camera) {
+      const cam = state.camera as PerspectiveCamera;
+      const dist = Math.max(0.5, cam.position.distanceTo(group.current.position));
+      const fov = (cam.fov * Math.PI) / 180;
+      worldPerPixel = (2 * Math.tan(fov / 2) * dist) / Math.max(state.size.height, 1);
+    }
     if (visual.current) {
       const grow = Math.min(1, reveal / 0.22);
       const pulse = selected && !reduceMotion ? 1 + Math.sin(state.clock.elapsedTime * 3) * 0.07 : 1;
       const hover = hovered ? 1.22 : 1;
-      visual.current.scale.setScalar(grow * pulse * hover);
+      let scale = grow * pulse * hover;
+      if (phoneView) {
+        const coreRadiusPx = selected ? 4.2 : 3.6;
+        scale *= (coreRadiusPx * worldPerPixel) / 0.28;
+      }
+      visual.current.scale.setScalar(scale);
     }
-    if (hit.current && group.current && 'fov' in state.camera) {
-      const cam = state.camera as PerspectiveCamera;
-      const dist = Math.max(0.5, cam.position.distanceTo(group.current.position));
-      const fov = (cam.fov * Math.PI) / 180;
-      const worldPerPixel = (2 * Math.tan(fov / 2) * dist) / Math.max(state.size.height, 1);
-      const phone = state.size.width <= 768 || (state.size.height <= 520 && state.size.width <= 940);
-      hit.current.scale.setScalar(phone ? Math.max(1, (22 * worldPerPixel) / 1.25) : 1);
+    if (hit.current) {
+      hit.current.scale.setScalar(phoneView ? Math.max(1, (22 * worldPerPixel) / 1.25) : 1);
     }
     if (label.current && group.current) {
       const opacity = Math.min(1, Math.max(0, (reveal - 0.42) / 0.22));
       label.current.style.opacity = String(opacity);
       label.current.style.pointerEvents = interactive && opacity > 0.6 ? 'auto' : 'none';
       label.current.dataset.z = String(state.camera.position.distanceTo(group.current.position));
-      if (pinnedLabels) {
-        const rect = label.current.getBoundingClientRect();
-        const pad = 10;
-        let dx = 0;
-        if (rect.right > window.innerWidth - pad) dx = window.innerWidth - pad - rect.right;
-        if (rect.left + dx < pad) dx = pad - rect.left;
-        const next = `${Math.round(dx)}px 0`;
+      if (pinnedLabels && 'fov' in state.camera) {
+        const cam = state.camera as PerspectiveCamera;
+        const point = group.current.position.clone();
+        point.project(cam);
+        const sx = (point.x * 0.5 + 0.5) * state.size.width;
+        const sy = (-point.y * 0.5 + 0.5) * state.size.height;
+        const vx = sx - state.size.width / 2;
+        const vy = sy - state.size.height / 2;
+        const len = Math.hypot(vx, vy) || 1;
+        let dx = (vx / len) * 16;
+        let dy = (vy / len) * 12 - 14;
+        const halfW = 70;
+        if (sx + dx - halfW < 8) dx += 8 - (sx + dx - halfW);
+        if (sx + dx + halfW > state.size.width - 8) dx -= sx + dx + halfW - (state.size.width - 8);
+        if (sy + dy < 64) dy += 64 - (sy + dy);
+        const next = `${Math.round(dx)}px ${Math.round(dy)}px`;
         if (label.current.style.translate !== next) label.current.style.translate = next;
       } else if (label.current.style.translate) {
         label.current.style.translate = '';
@@ -124,7 +141,7 @@ function Marker({
         }}
       >
         <sphereGeometry args={[1.25, 12, 12]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
       <group ref={visual}>
         <mesh>
@@ -136,7 +153,7 @@ function Marker({
           <meshBasicMaterial
             color={color}
             transparent
-            opacity={hovered || selected ? 0.34 : 0.16}
+            opacity={pinnedLabels ? (hovered || selected ? 0.4 : 0.3) : hovered || selected ? 0.34 : 0.16}
             depthWrite={false}
             blending={AdditiveBlending}
             toneMapped={false}
@@ -147,16 +164,22 @@ function Marker({
           <meshBasicMaterial
             color={color}
             transparent
-            opacity={selected ? 0.16 : hovered ? 0.1 : 0.05}
+            opacity={pinnedLabels ? (selected ? 0.06 : 0.1) : selected ? 0.16 : hovered ? 0.1 : 0.05}
             depthWrite={false}
             blending={AdditiveBlending}
             toneMapped={false}
           />
         </mesh>
-        {selected && (
+        {selected && !pinnedLabels && (
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.78, 0.03, 8, 40]} />
             <meshBasicMaterial color="#ffffff" toneMapped={false} />
+          </mesh>
+        )}
+        {selected && pinnedLabels && (
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[1.2, 0.1, 10, 48]} />
+            <meshBasicMaterial color="#fff6e0" transparent opacity={0.95} toneMapped={false} />
           </mesh>
         )}
       </group>
@@ -185,7 +208,7 @@ function Marker({
 }
 
 function overlaps(a: DOMRect, b: DOMRect): boolean {
-  return a.left < b.right + 6 && a.right + 6 > b.left && a.top < b.bottom + 6 && a.bottom + 6 > b.top;
+  return a.left < b.right + 3 && a.right + 3 > b.left && a.top < b.bottom + 3 && a.bottom + 3 > b.top;
 }
 
 function Declutter({ selectedKey }: { selectedKey: string | null }) {

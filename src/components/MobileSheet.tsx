@@ -184,6 +184,10 @@ export function MobileSheet({
               })}
             </ul>
             {results.length === 0 && <p className="catalog-empty">No objects match.</p>}
+            <p className="sheet-credit">
+              Photographed from my backyard in southern Italy with a ZWO Seestar S50 Pro. Distances use a
+              logarithmic scale.
+            </p>
           </div>
         )}
       </section>

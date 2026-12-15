@@ -22,18 +22,25 @@ function isPhoneViewport(width: number, height: number): boolean {
   return width <= 768 || (height <= 520 && width <= 940);
 }
 
+/** Portrait phones use a wider vertical field so the map can fill the width. */
+export function cameraFov(width: number, height: number): number {
+  return width / Math.max(height, 1) < 0.9 ? 62 : 46;
+}
+
 /**
- * On a phone the same desktop overview is either cropped or a tiny cluster.
- * `maxPerp` is the largest distance of an object from the overview view axis.
- * Place the camera so that object sits at about 84% of the tighter field of
- * view: every object stays on screen, and the map still fills the phone.
+ * On a phone, place the camera so the 1 Mly ring nearly fills the tighter
+ * screen edge (the width, in portrait) with a small margin. Desktop keeps
+ * the fixed overview.
  */
-export function overviewForViewport(width: number, height: number, maxPerp = 32): [number, number, number] {
+export function overviewForViewport(width: number, height: number): [number, number, number] {
   if (!isPhoneViewport(width, height) || width < 2 || height < 2) return [...OVERVIEW_CAMERA];
-  const tanV = Math.tan((46 * Math.PI) / 180 / 2);
+  const fov = (cameraFov(width, height) * Math.PI) / 180;
+  const tanV = Math.tan(fov / 2);
   const tanH = tanV * (width / height);
-  const limit = Math.min(tanV, Math.max(tanH, 0.05)) * 0.84;
-  const dist = Math.max(maxPerp, 12) / limit;
+  const ring = logRadius(1_000_000);
+  const widthFill = 0.92;
+  const heightFill = height < 520 ? 0.62 : 0.9;
+  const dist = Math.max(ring / Math.max(tanH * widthFill, 0.05), ring / Math.max(tanV * heightFill, 0.05));
   const base = Math.hypot(OVERVIEW_CAMERA[0], OVERVIEW_CAMERA[1], OVERVIEW_CAMERA[2]);
   const scale = dist / base;
   return [OVERVIEW_CAMERA[0] * scale, OVERVIEW_CAMERA[1] * scale, OVERVIEW_CAMERA[2] * scale];
