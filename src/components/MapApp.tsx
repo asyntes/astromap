@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { findObject } from '@/src/lib/catalog';
 import type { FrameInsets } from './scene/SkyCanvas';
 import { Catalog } from './Catalog';
@@ -72,6 +72,7 @@ function useSceneFrame(mobile: boolean, detailOpen: boolean): FrameInsets {
 }
 
 export function MapApp() {
+  const mapRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('boot');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
@@ -118,6 +119,28 @@ export function MapApp() {
     return () => window.removeEventListener('keydown', onKey);
   }, [lightbox, phase, selectedKey]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const block = (event: Event) => {
+      event.preventDefault();
+    };
+    const clearSelection = () => {
+      window.getSelection()?.removeAllRanges();
+    };
+    const blocking: AddEventListenerOptions = { passive: false };
+    map.addEventListener('selectstart', block, blocking);
+    map.addEventListener('contextmenu', block, blocking);
+    map.addEventListener('dragstart', block, blocking);
+    map.addEventListener('touchstart', clearSelection);
+    return () => {
+      map.removeEventListener('selectstart', block);
+      map.removeEventListener('contextmenu', block);
+      map.removeEventListener('dragstart', block);
+      map.removeEventListener('touchstart', clearSelection);
+    };
+  }, []);
+
   const selected = findObject(selectedKey);
   const mobile = useMobileLayout();
   const frame = useSceneFrame(mobile, mobile && catalogOpen && phase === 'live' && selected !== null);
@@ -140,7 +163,7 @@ export function MapApp() {
         distance. The radial scale is logarithmic. Drag to orbit, scroll or pinch to zoom, and use two
         fingers to pan.
       </p>
-      <div className="viewport">
+      <div className="viewport" ref={mapRef}>
         {phase !== 'boot' && (
           <SkyCanvas
             animateIntro={phase === 'intro'}
