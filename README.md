@@ -50,7 +50,7 @@ Anything else in the JSON is kept for the notes and ignored by the app. See `dat
 
 Import the repository on Vercel. The framework preset is Next.js and the default build (`next build`) is enough. No environment variables are required.
 
-The planned hostname is `astromap.asyntes.com`. Point that domain at the Vercel project. Open Graph URLs follow `NEXT_PUBLIC_SITE_URL` when set, otherwise the Vercel production host.
+The live site is [astromap.asyntes.com](https://astromap.asyntes.com). Canonical and Open Graph URLs use that host.
 
 ## Font
 
