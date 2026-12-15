@@ -55,3 +55,7 @@ The live site is [astromap.asyntes.com](https://astromap.asyntes.com). Canonical
 ## Font
 
 `public/fonts/` contains Latin subsets of TeX Gyre Heros (GUST Font License). See `public/fonts/NOTICE.txt`.
+
+## License
+
+The app is released under the [MIT License](LICENSE), copyright (c) 2026 Asyntes. The bundled TeX Gyre Heros files keep their own license.
