@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Stars } from '@react-three/drei';
 import { ACESFilmicToneMapping, PerspectiveCamera, TOUCH, Vector3 } from 'three';
@@ -207,7 +207,12 @@ export default function SkyCanvas({
   onSelect: (key: string) => void;
   onIntroDone: () => void;
 }) {
-  const intro = useRef<IntroState>({ elapsed: animateIntro ? 0 : 100, skipped: !animateIntro });
+  const intro = useRef<IntroState>({
+    elapsed: animateIntro ? 0 : 100,
+    skipped: !animateIntro,
+    veil: animateIntro ? 1 : 0,
+  });
+  const [globeOn, setGlobeOn] = useState(animateIntro);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
   return (
@@ -250,9 +255,14 @@ export default function SkyCanvas({
         intro={intro}
         onSelect={onSelect}
       />
-      {animateIntro && (
+      {globeOn && (
         <>
-          <IntroGlobe intro={intro} />
+          <IntroGlobe
+            intro={intro}
+            exit={!animateIntro}
+            reduceMotion={reduceMotion}
+            onHidden={() => setGlobeOn(false)}
+          />
           <ProjectionShafts objects={placedObjects} intro={intro} />
         </>
       )}

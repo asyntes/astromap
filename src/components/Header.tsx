@@ -1,16 +1,25 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
 type HeaderProps = {
-  catalogOpen: boolean;
-  onToggleCatalog: () => void;
+  catalogOpen?: boolean;
+  onToggleCatalog?: () => void;
+  variant?: 'overlay' | 'solid';
 };
 
-export function Header({ catalogOpen, onToggleCatalog }: HeaderProps) {
+export function Header({ catalogOpen = false, onToggleCatalog, variant = 'overlay' }: HeaderProps) {
+  const pathname = usePathname();
+  const onPrivacy = pathname === '/privacy';
+
   return (
-    <header className="app-header">
+    <header className={`app-header${variant === 'solid' ? ' app-header-solid' : ''}`}>
       <div className="header-content">
         <div className="header-left">
-          <h1 className="main-title">astromap</h1>
+          <Link href="/" className="title-link">
+            <h1 className="main-title">astromap</h1>
+          </Link>
           <p className="subtitle">
             by{' '}
             <a href="https://asyntes.com" target="_blank" rel="noopener noreferrer">
@@ -19,14 +28,23 @@ export function Header({ catalogOpen, onToggleCatalog }: HeaderProps) {
           </p>
         </div>
         <div className="header-right">
-          <button
-            type="button"
-            className={`text-link${catalogOpen ? ' is-active' : ''}`}
-            aria-expanded={catalogOpen}
-            onClick={onToggleCatalog}
+          {onToggleCatalog && (
+            <button
+              type="button"
+              className={`text-link objects-header-toggle${catalogOpen ? ' is-active' : ''}`}
+              aria-expanded={catalogOpen}
+              onClick={onToggleCatalog}
+            >
+              Objects
+            </button>
+          )}
+          <Link
+            href="/privacy"
+            className={`text-link${onPrivacy ? ' is-active' : ''}`}
+            aria-current={onPrivacy ? 'page' : undefined}
           >
-            Objects
-          </button>
+            Privacy
+          </Link>
           <a
             className="icon-link"
             href="https://github.com/asyntes/astromap"

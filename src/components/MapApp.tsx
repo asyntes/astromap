@@ -35,6 +35,17 @@ function useFrameInsets(active: boolean, catalogOpen: boolean, panelOpen: boolea
       let right = 0;
       let top = 0;
       let bottom = 0;
+      // On a wide screen the list and the detail panel are overlays. The map
+      // stays centred in the full viewport and does not move when they open.
+      if (vw > 768) {
+        setInsets((current) =>
+          current.left === 0 && current.right === 0 && current.top === 0 && current.bottom === 0
+            ? current
+            : ZERO_FRAME,
+        );
+        return;
+      }
+
       const header = document.querySelector('.app-header');
       if (header) top = Math.max(0, header.getBoundingClientRect().bottom);
 
@@ -188,6 +199,22 @@ export function MapApp() {
           onClose={() => setSelectedKey(null)}
           onOpenImage={(src, alt) => setLightbox({ src, alt })}
         />
+      )}
+      {phase === 'live' && (
+        <button
+          type="button"
+          className={`objects-launcher${catalogOpen ? ' is-active' : ''}`}
+          aria-expanded={catalogOpen}
+          onClick={() => setCatalogOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M4 6.5h2.2v2.2H4V6.5Zm4.2 0H20v2.2H8.2V6.5ZM4 11h2.2v2.2H4V11Zm4.2 0H20v2.2H8.2V11ZM4 15.5h2.2V17.7H4V15.5Zm4.2 0H20v2.2H8.2v-2.2Z"
+            />
+          </svg>
+          Objects
+        </button>
       )}
       <Footer />
       {phase === 'intro' && (

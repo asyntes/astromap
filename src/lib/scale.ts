@@ -30,6 +30,12 @@ export function smoothstep(t: number): number {
   return x * x * (3 - 2 * x);
 }
 
+/** Starts quickly and settles. t is 0 at the start of the fade and 1 at the end. */
+export function easeOut(t: number): number {
+  const x = clamp01(t);
+  return 1 - (1 - x) ** 3;
+}
+
 /** 0 before `start`, 1 after `end`, smooth in between. */
 export function segment(time: number, start: number, end: number): number {
   if (end === start) return time >= end ? 1 : 0;
