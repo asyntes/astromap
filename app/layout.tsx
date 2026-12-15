@@ -3,6 +3,12 @@ import './globals.css';
 
 const siteUrl = new URL('https://astromap.asyntes.com');
 const title = 'Astromap by Asyntes';
+const previewImage = {
+  url: 'https://astromap.asyntes.com/og.png',
+  width: 1200,
+  height: 548,
+  alt: 'Astromap by Asyntes',
+};
 
 const description =
   'A 3D map of the deep-sky and solar-system objects Antonio Santese photographed from his backyard in southern Italy with a ZWO Seestar S50 Pro. Distances are on a logarithmic scale.';
@@ -40,20 +46,13 @@ export const metadata: Metadata = {
     description,
     siteName: title,
     url: siteUrl.href,
-    images: [
-      {
-        url: '/og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Astromap: a logarithmic 3D map of photographed deep-sky objects',
-      },
-    ],
+    images: [previewImage],
   },
   twitter: {
     card: 'summary_large_image',
     title,
     description,
-    images: ['/og.jpg'],
+    images: [previewImage],
   },
   appleWebApp: {
     capable: true,
