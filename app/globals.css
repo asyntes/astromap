@@ -215,6 +215,16 @@ a {
   border-radius: 0.5rem;
 }
 
+.header-right .text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  line-height: 1;
+  padding: 1px 0.7rem 0;
+}
+
 .text-link:hover,
 .text-link.is-active,
 .icon-link:hover,
@@ -792,6 +802,10 @@ a {
     font-size: 0.68rem;
     letter-spacing: 0.08em;
     padding: 0.4rem 0.5rem;
+  }
+
+  .header-right .text-link {
+    padding: 2px 0.5rem 0;
   }
 
   .icon-link,
