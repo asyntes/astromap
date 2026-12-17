@@ -19,6 +19,7 @@ export type Copy = {
   close: string;
   back: string;
   viewFullSize: string;
+  viewFullSizeTouch: string;
   noPhotograph: string;
   type: string;
   constellation: string;
@@ -58,7 +59,8 @@ export const messages: Record<Locale, Copy> = {
     closePanel: 'Close panel',
     close: 'Close',
     back: 'Back',
-    viewFullSize: 'View full size',
+    viewFullSize: 'Click to view full size',
+    viewFullSizeTouch: 'Tap to enlarge',
     noPhotograph: 'No photograph attached.',
     type: 'Type',
     constellation: 'Constellation',
@@ -97,7 +99,8 @@ export const messages: Record<Locale, Copy> = {
     closePanel: 'Chiudi il pannello',
     close: 'Chiudi',
     back: 'Indietro',
-    viewFullSize: 'Vedi a dimensione intera',
+    viewFullSize: 'Clicca per vedere a dimensione intera',
+    viewFullSizeTouch: 'Tocca per ingrandire',
     noPhotograph: 'Nessuna fotografia allegata.',
     type: 'Tipo',
     constellation: 'Costellazione',

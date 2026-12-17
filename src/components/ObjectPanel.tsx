@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { L, useI18n } from '@/src/lib/i18n';
 import { messages } from '@/src/lib/messages';
 import {
@@ -26,6 +27,18 @@ type ObjectPanelProps = {
   onOpenImage: (src: string, alt: string) => void;
 };
 
+function useCoarsePointer(): boolean {
+  const [coarse, setCoarse] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(pointer: coarse)');
+    const apply = () => setCoarse(query.matches);
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
+  return coarse;
+}
+
 function coords(object: PlacedObject, locale: 'en' | 'it'): string {
   const raDec =
     locale === 'it'
@@ -37,6 +50,11 @@ function coords(object: PlacedObject, locale: 'en' | 'it'): string {
 
 export function ObjectPanel({ object, onClose, onOpenImage }: ObjectPanelProps) {
   const { locale, t } = useI18n();
+  const coarse = useCoarsePointer();
+  const enlarge = {
+    en: coarse ? messages.en.viewFullSizeTouch : messages.en.viewFullSize,
+    it: coarse ? messages.it.viewFullSizeTouch : messages.it.viewFullSize,
+  };
   const titleId = 'object-panel-title';
   const code = catalogueCode(object);
   const names = { en: displayParts(object, 'en'), it: displayParts(object, 'it') };
@@ -75,7 +93,7 @@ export function ObjectPanel({ object, onClose, onOpenImage }: ObjectPanelProps) 
               <figcaption>
                 <L en={photo.en} it={photo.it} />
                 <span>
-                  <L en={` ${messages.en.viewFullSize}`} it={` ${messages.it.viewFullSize}`} />
+                  <L en={` · ${enlarge.en}`} it={` · ${enlarge.it}`} />
                 </span>
               </figcaption>
             </figure>

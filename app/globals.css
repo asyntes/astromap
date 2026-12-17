@@ -1063,6 +1063,14 @@ html:not([lang='it']) .privacy-lang-btn[data-locale='en'],
   background: rgba(255, 255, 255, 0.4);
 }
 
+.mobile-sheet .photo-frame {
+  margin-bottom: 1.25rem;
+}
+
+.mobile-sheet .photo-frame + h2 {
+  margin-top: 0;
+}
+
 .mobile-sheet-scroll {
   overflow: auto;
   overscroll-behavior: contain;
