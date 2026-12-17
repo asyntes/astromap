@@ -12,7 +12,10 @@ import {
   type Group,
   type MeshBasicMaterial,
 } from 'three';
+import { ringLabel } from '@/src/lib/display';
+import { L } from '@/src/lib/i18n';
 import type { IntroState } from '@/src/lib/intro';
+import { messages } from '@/src/lib/messages';
 import { logRadius, RING_TICKS, segment } from '@/src/lib/scale';
 
 function graticule(radius: number): LineSegments {
@@ -97,7 +100,7 @@ export function ScaleRings({ intro }: { intro: React.RefObject<IntroState> }) {
                 }}
                 className="ring-label"
               >
-                {tick.label}
+                <L en={ringLabel(tick.ly, 'en')} it={ringLabel(tick.ly, 'it')} />
               </div>
             </Html>
           </group>
@@ -114,7 +117,7 @@ export function ScaleRings({ intro }: { intro: React.RefObject<IntroState> }) {
           }}
           className="ring-label"
         >
-          North celestial pole
+          <L en={messages.en.northCelestialPole} it={messages.it.northCelestialPole} />
         </div>
       </Html>
     </group>

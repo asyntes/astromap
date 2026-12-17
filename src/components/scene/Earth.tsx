@@ -2,6 +2,8 @@
 
 import { Html } from '@react-three/drei';
 import { AdditiveBlending } from 'three';
+import { L } from '@/src/lib/i18n';
+import { messages } from '@/src/lib/messages';
 
 export function Earth() {
   return (
@@ -15,7 +17,9 @@ export function Earth() {
         <meshBasicMaterial color="#8ec5ff" transparent opacity={0.18} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
       </mesh>
       <Html position={[0, -1.05, 0]} center zIndexRange={[6, 0]} style={{ pointerEvents: 'none' }}>
-        <div className="earth-label">Earth</div>
+        <div className="earth-label">
+          <L en={messages.en.earth} it={messages.it.earth} />
+        </div>
       </Html>
     </group>
   );

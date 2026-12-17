@@ -101,6 +101,11 @@ a {
   -webkit-user-drag: none;
 }
 
+html:not([lang='it']) .loc-it,
+html[lang='it'] .loc-en {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -549,7 +554,7 @@ a {
   color: var(--muted);
 }
 
-.photo-block figcaption span {
+.photo-block figcaption > span:not(.loc) {
   color: var(--faint);
 }
 
@@ -897,6 +902,8 @@ a {
 }
 
 .privacy-lang-btn.is-active,
+html[lang='it'] .privacy-lang-btn[data-locale='it'],
+html:not([lang='it']) .privacy-lang-btn[data-locale='en'],
 .privacy-lang-btn:hover {
   color: #fff;
 }
@@ -1090,7 +1097,7 @@ a {
   line-height: 1.4;
 }
 
-.mobile-sheet-fact span {
+.mobile-sheet-fact > span:not(.loc) {
   display: block;
   margin-bottom: 0.15rem;
   font-size: 0.68rem;

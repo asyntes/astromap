@@ -20,7 +20,7 @@ Note: "Pubblicato" means posted in the Seestar community. M15 and NGC 1499 are "
 - `raDeg`/`decDeg`: J2000 (ICRS) from SIMBAD. The SIMBAD web and TAP endpoints returned 404 on 15 Dec 2026, so the coordinates were read through the CDS Sesame name resolver, which queries SIMBAD (CfA mirror). The source URL for each object is in `coordinatesSource`. For the Sun they are computed apparent coordinates at the capture time (see `coordinatesNote`).
 - `distanceLy`: the Notion "Distanza" value converted to light-years. `distanceText` keeps the Notion text verbatim. `distanceSourceUrl` points to the paper or catalogue cited in Notion. M45 has no citation in Notion, so the SIMBAD parallax is given as a cross-check.
 - `distanceKm`/`distanceAu`: solar-system objects only. The Sun uses the mean distance, 1 au = 149,597,870.7 km.
-- `lightTravelEra`: Notion "Epoca della luce", in Italian.
+- `lightTravelEra`: Notion "Epoca della luce", in Italian. `lightTravelEraEn` is the English line shown when the browser language is not Italian. The same pair exists for `integrationText` / `integrationTextEn`, `objectType` / `objectTypeIt`, `constellationEn`, and `categoryEn`.
 - `captureStart`/`captureEnd`: Europe/Rome time (+01:00), converted from the Notion date property (stored in UTC) and checked against the notes.
 - `integrationMinutes`: derived from the Notion integration text. For NGC 2244 it is the Siril restack (115 min). For NGC 1499 it is the acquired time (53.5 min).
 - `mountMode`: Notion "Modalità".

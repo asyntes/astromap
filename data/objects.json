@@ -48,7 +48,10 @@
     "gaps": [
       "integration time not recorded in Notion",
       "no constellation (not applicable)"
-    ]
+    ],
+    "categoryEn": "Solar system",
+    "objectTypeIt": "Stella (stella di sequenza principale di tipo G)",
+    "lightTravelEraEn": "About 8 minutes and 20 seconds before the exposure."
   },
   {
     "code": "M45",
@@ -93,7 +96,12 @@
     "notionUrl": "https://app.notion.com/p/42681ff0b8b581fe88a4f930f8a3922f",
     "gaps": [
       "distance source not cited in Notion"
-    ]
+    ],
+    "categoryEn": "Messier",
+    "objectTypeIt": "Ammasso aperto (con nebulosità a riflessione)",
+    "constellationEn": "Taurus",
+    "lightTravelEraEn": "Late 16th century.",
+    "integrationTextEn": "80 min 20 s (482 frames of 10 s)"
   },
   {
     "code": "M27",
@@ -136,7 +144,12 @@
     "additionalImages": [],
     "imageSourceFile": "/workspace/m27/M27_final.jpg (identical MD5 to D:\\Seestar S50 Pro\\Deep Sky\\M27\\Photos\\M27_final.jpg)",
     "notionUrl": "https://app.notion.com/p/42981ff0b8b581a8a01cf3050f45150d",
-    "gaps": []
+    "gaps": [],
+    "categoryEn": "Messier",
+    "objectTypeIt": "Nebulosa planetaria",
+    "constellationEn": "Vulpecula",
+    "lightTravelEraEn": "Early Middle Ages, 8th century (around 750–760 CE).",
+    "integrationTextEn": "58 min (348 frames of 10 s)"
   },
   {
     "code": "M33",
@@ -181,7 +194,12 @@
     "notionUrl": "https://app.notion.com/p/42981ff0b8b581fd8568d93cde5b87b7",
     "gaps": [
       "capture start/end times not recorded"
-    ]
+    ],
+    "categoryEn": "Messier",
+    "objectTypeIt": "Galassia (spirale)",
+    "constellationEn": "Triangulum",
+    "lightTravelEraEn": "About 2.74 million years ago, late Pliocene, the time of the earliest Homo.",
+    "integrationTextEn": "2 h 8 min (766 frames of 10 s)"
   },
   {
     "code": "M57",
@@ -226,7 +244,12 @@
     "notionUrl": "https://app.notion.com/p/42981ff0b8b5814c84e2eb1fc139c894",
     "gaps": [
       "Notion image is a zoom crop"
-    ]
+    ],
+    "categoryEn": "Messier",
+    "objectTypeIt": "Nebulosa planetaria",
+    "constellationEn": "Lyra",
+    "lightTravelEraEn": "6th century BCE (around 545 BCE; with the uncertainty, roughly 635–455 BCE).",
+    "integrationTextEn": "38.5 min (231 frames of 10 s)"
   },
   {
     "code": "M15",
@@ -271,7 +294,12 @@
     "notionUrl": "https://app.notion.com/p/42981ff0b8b581c0be00fcadc6c23756",
     "gaps": [
       "Notion image is a 2x crop"
-    ]
+    ],
+    "categoryEn": "Messier",
+    "objectTypeIt": "Ammasso globulare",
+    "constellationEn": "Pegasus",
+    "lightTravelEraEn": "Upper Palaeolithic (around 33,000 BCE).",
+    "integrationTextEn": "48 min (288 frames of 10 s)"
   },
   {
     "code": "NGC 7000",
@@ -314,7 +342,12 @@
     "additionalImages": [],
     "imageSourceFile": "D:\\Seestar S50 Pro\\Deep Sky\\NGC 7000\\Photos\\NGC7000_final_v1.jpg (no copy on the box)",
     "notionUrl": "https://app.notion.com/p/42e81ff0b8b581d4af1cc23eaf38de31",
-    "gaps": []
+    "gaps": [],
+    "categoryEn": "NGC",
+    "objectTypeIt": "Nebulosa a emissione",
+    "constellationEn": "Cygnus",
+    "lightTravelEraEn": "6th century BCE (around 564 BCE; with the ±80 light-year uncertainty, roughly 644–484 BCE).",
+    "integrationTextEn": "2 h 04 min (748 frames of 10 s)"
   },
   {
     "code": "NGC 1499",
@@ -361,7 +394,12 @@
     "gaps": [
       "integration of kept frames not determined",
       "Notion image is a crop"
-    ]
+    ],
+    "categoryEn": "NGC",
+    "objectTypeIt": "Nebulosa a emissione",
+    "constellationEn": "Perseus",
+    "lightTravelEraEn": "7th century (around 664 CE; with the 379–476 pc distance range, roughly 474–791 CE).",
+    "integrationTextEn": "53.5 min acquired (3,210 s: 83 frames of 20 s and 155 of 10 s, 238 frames in all); 172 frames kept after rejecting trails (the integrated time of the kept frames was not determined)."
   },
   {
     "code": "NGC 2244",
@@ -406,6 +444,12 @@
     "additionalImages": [],
     "imageSourceFile": "/workspace/rosette-log/NGC2244_final_v2_HOO_X.jpg (identical MD5 to D:\\Seestar S50 Pro\\Deep Sky\\NGC 2244\\Photos\\NGC2244_final_v2_HOO_X.jpg)",
     "notionUrl": "https://app.notion.com/p/43381ff0b8b5811c9f39e9d409b98b2e",
-    "gaps": []
+    "gaps": [],
+    "categoryEn": "NGC",
+    "objectTypeIt": "Nebulosa a emissione (con l'ammasso aperto NGC 2244)",
+    "constellationIt": "Unicorno",
+    "constellationEn": "Monoceros",
+    "lightTravelEraEn": "Around 2830 BCE (Early Bronze Age; with the 1,452–1,526 pc range, roughly 2970–2710 BCE).",
+    "integrationTextEn": "2 h 19 min acquired (8,340 s: 417 frames of 20 s); Siril restack 1 h 55 min (6,900 s: 345 frames of 20 s kept, best 90% by FWHM and roundness)."
   }
 ]

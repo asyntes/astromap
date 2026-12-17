@@ -32,17 +32,18 @@ The map reads the file directly. No component changes are required. Fields it us
 | Field | Role |
 | --- | --- |
 | `displayName` | English label on the map, in the list and in the panel. Catalogue objects include the code (`M45 Pleiades`). A single name, such as `Sun`, is shown on its own. If you omit it, a Messier or NGC `code` is prefixed to `commonName`; any other code is not shown |
+| `commonName` / `commonNameIt` | Common name. Italian uses `commonNameIt` when it is set (`Sun` / `Sole`), still prefixed with a Messier or NGC code |
 | `slug` | Stable id. Falls back to `code` |
 | `raDeg`, `decDeg` | Direction, degrees, J2000 unless you note otherwise |
 | `distanceLy` | Distance in light-years. Omit it for a solar-system body and set `distanceAu` or `distanceKm` instead, with `solarSystem: true` |
 | `image` | Public path, for example `/images/m42.jpg` |
-| `additionalImages` | Optional `{ "path": "/images/....jpg", "caption": "..." }` |
-| `objectType` | Panel line. A few words (`galaxy`, `planetary`, `emission`, `globular`, `cluster`) also pick the marker colour |
-| `constellation` | Shown as written. Italian names already in the log are translated in `src/lib/display.ts`; an English name is shown as-is |
-| `lightTravelEra` | Shown as written. The current Italian lines are translated in `src/lib/display.ts`; write new ones in English |
+| `additionalImages` | Optional `{ "path": "/images/....jpg", "caption": "...", "captionIt": "..." }` |
+| `objectType` / `objectTypeIt` | Panel line in English and Italian. A few English words (`galaxy`, `planetary`, `emission`, `globular`, `cluster`) also pick the marker colour |
+| `constellation` / `constellationIt` / `constellationEn` | Italian source name, optional cleaner Italian label, and the English name |
+| `lightTravelEra` / `lightTravelEraEn` | Light-travel era in Italian and English. Write both; the app does not translate this prose |
 | `captureDates` | `YYYY-MM-DD` strings |
-| `integrationText` | Shown as written. A simple `N frame da M s` log line is translated; otherwise write English |
-| `category` | Small heading. `Sistema solare` is shown as “Solar system” |
+| `integrationText` / `integrationTextEn` | Integration line in Italian and English |
+| `category` / `categoryEn` | Small heading in Italian and English (`Sistema solare` / `Solar system`) |
 
 Anything else in the JSON is kept for the notes and ignored by the app. See `data/README.md` for how the current rows were measured.
 
