@@ -51,7 +51,9 @@
     ],
     "categoryEn": "Solar system",
     "objectTypeIt": "Stella (stella di sequenza principale di tipo G)",
-    "lightTravelEraEn": "About 8 minutes and 20 seconds before the exposure."
+    "lightTravelEraEn": "About 8 minutes and 20 seconds before the exposure.",
+    "lightTravelEraCard": "Circa 8 minuti e 20 secondi prima dello scatto",
+    "lightTravelEraCardEn": "About 8 minutes and 20 seconds before the exposure"
   },
   {
     "code": "M45",
@@ -101,7 +103,9 @@
     "objectTypeIt": "Ammasso aperto (con nebulosità a riflessione)",
     "constellationEn": "Taurus",
     "lightTravelEraEn": "Late 16th century.",
-    "integrationTextEn": "80 min 20 s (482 frames of 10 s)"
+    "integrationTextEn": "80 min 20 s (482 frames of 10 s)",
+    "lightTravelEraCard": "Fine del Cinquecento",
+    "lightTravelEraCardEn": "Late 16th century"
   },
   {
     "code": "M27",
@@ -149,7 +153,9 @@
     "objectTypeIt": "Nebulosa planetaria",
     "constellationEn": "Vulpecula",
     "lightTravelEraEn": "Early Middle Ages, 8th century (around 750–760 CE).",
-    "integrationTextEn": "58 min (348 frames of 10 s)"
+    "integrationTextEn": "58 min (348 frames of 10 s)",
+    "lightTravelEraCard": "Alto Medioevo, VIII secolo",
+    "lightTravelEraCardEn": "Early Middle Ages, 8th century"
   },
   {
     "code": "M33",
@@ -199,7 +205,9 @@
     "objectTypeIt": "Galassia (spirale)",
     "constellationEn": "Triangulum",
     "lightTravelEraEn": "About 2.74 million years ago, late Pliocene, the time of the earliest Homo.",
-    "integrationTextEn": "2 h 8 min (766 frames of 10 s)"
+    "integrationTextEn": "2 h 8 min (766 frames of 10 s)",
+    "lightTravelEraCard": "Circa 2,74 milioni di anni fa, tardo Pliocene",
+    "lightTravelEraCardEn": "About 2.74 million years ago, late Pliocene"
   },
   {
     "code": "M57",
@@ -249,7 +257,9 @@
     "objectTypeIt": "Nebulosa planetaria",
     "constellationEn": "Lyra",
     "lightTravelEraEn": "6th century BCE (around 545 BCE; with the uncertainty, roughly 635–455 BCE).",
-    "integrationTextEn": "38.5 min (231 frames of 10 s)"
+    "integrationTextEn": "38.5 min (231 frames of 10 s)",
+    "lightTravelEraCard": "Circa 545 a.C., VI secolo a.C.",
+    "lightTravelEraCardEn": "Around 545 BC, 6th century BC"
   },
   {
     "code": "M15",
@@ -299,7 +309,9 @@
     "objectTypeIt": "Ammasso globulare",
     "constellationEn": "Pegasus",
     "lightTravelEraEn": "Upper Palaeolithic (around 33,000 BCE).",
-    "integrationTextEn": "48 min (288 frames of 10 s)"
+    "integrationTextEn": "48 min (288 frames of 10 s)",
+    "lightTravelEraCard": "Circa 33.000 a.C., Paleolitico superiore",
+    "lightTravelEraCardEn": "Around 33,000 BC, Upper Palaeolithic"
   },
   {
     "code": "NGC 7000",
@@ -347,7 +359,9 @@
     "objectTypeIt": "Nebulosa a emissione",
     "constellationEn": "Cygnus",
     "lightTravelEraEn": "6th century BCE (around 564 BCE; with the ±80 light-year uncertainty, roughly 644–484 BCE).",
-    "integrationTextEn": "2 h 04 min (748 frames of 10 s)"
+    "integrationTextEn": "2 h 04 min (748 frames of 10 s)",
+    "lightTravelEraCard": "Circa 564 a.C., VI secolo a.C.",
+    "lightTravelEraCardEn": "Around 564 BC, 6th century BC"
   },
   {
     "code": "NGC 1499",
@@ -399,7 +413,9 @@
     "objectTypeIt": "Nebulosa a emissione",
     "constellationEn": "Perseus",
     "lightTravelEraEn": "7th century (around 664 CE; with the 379–476 pc distance range, roughly 474–791 CE).",
-    "integrationTextEn": "53.5 min acquired (3,210 s: 83 frames of 20 s and 155 of 10 s, 238 frames in all); 172 frames kept after rejecting trails (the integrated time of the kept frames was not determined)."
+    "integrationTextEn": "53.5 min acquired (3,210 s: 83 frames of 20 s and 155 of 10 s, 238 frames in all); 172 frames kept after rejecting trails (the integrated time of the kept frames was not determined).",
+    "lightTravelEraCard": "Circa 664 d.C., VII secolo",
+    "lightTravelEraCardEn": "Around 664 AD, 7th century"
   },
   {
     "code": "NGC 2244",
@@ -433,9 +449,9 @@
     "captureStart": "2026-12-10T22:28:00+01:00",
     "captureEnd": "2026-12-11T01:54:00+01:00",
     "captureNote": "Night of 10–11 December 2026, vertical framing.",
-    "integrationText": "2 h 19 min acquisiti (8.340 s: 417 frame da 20 s); restack Siril 1 h 55 min (6.900 s: 345 frame da 20 s tenuti, miglior 90% per FWHM e rotondità)",
-    "integrationMinutes": 115,
-    "integrationNote": "integrationMinutes is the Siril restack (1 h 55 min) that produced the final image; 139 min were acquired.",
+    "integrationText": "3 h 38 min (653 frame da 20 s)",
+    "integrationMinutes": 217.67,
+    "integrationNote": "Rosette v3: 653 subs × 20 s = 13,060 s = 3 h 37 min 40 s, shown as 3 h 38 min. Replaces the earlier Siril restack of 1 h 55 min.",
     "mountMode": "Alt-az",
     "lpFilter": "On",
     "image": "/images/ngc2244.jpg",
@@ -450,6 +466,8 @@
     "constellationIt": "Unicorno",
     "constellationEn": "Monoceros",
     "lightTravelEraEn": "Around 2830 BCE (Early Bronze Age; with the 1,452–1,526 pc range, roughly 2970–2710 BCE).",
-    "integrationTextEn": "2 h 19 min acquired (8,340 s: 417 frames of 20 s); Siril restack 1 h 55 min (6,900 s: 345 frames of 20 s kept, best 90% by FWHM and roundness)."
+    "integrationTextEn": "3 h 38 min (653 frames of 20 s)",
+    "lightTravelEraCard": "Circa 2830 a.C., età del Bronzo antico",
+    "lightTravelEraCardEn": "Around 2830 BC, Early Bronze Age"
   }
 ]

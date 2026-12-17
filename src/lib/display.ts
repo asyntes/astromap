@@ -40,10 +40,10 @@ export function constellationLabel(object: SkyObject, locale: Locale): string | 
 }
 
 export function lightTravelEra(object: SkyObject, locale: Locale): string | null {
-  const italian = object.lightTravelEra?.trim() || '';
-  const english = object.lightTravelEraEn?.trim() || '';
-  const text = locale === 'it' ? italian : english || italian;
-  return text || null;
+  const cardIt = object.lightTravelEraCard?.trim() || '';
+  const cardEn = object.lightTravelEraCardEn?.trim() || '';
+  if (locale === 'it') return cardIt || object.lightTravelEra?.trim() || null;
+  return cardEn || cardIt || object.lightTravelEraEn?.trim() || object.lightTravelEra?.trim() || null;
 }
 
 export function categoryLabel(object: SkyObject, locale: Locale): string | null {
@@ -89,6 +89,8 @@ export function subExposure(object: SkyObject, locale: Locale): string | null {
 }
 
 export function filterLabel(object: SkyObject, locale: Locale): string | null {
+  const note = `${object.captureNote ?? ''}`.toLowerCase();
+  if (object.solarSystem && /solar filter|filtro solare/.test(note)) return messages[locale].filterSolar;
   const value = object.lpFilter?.trim();
   if (!value) return null;
   if (/^on$/i.test(value)) return messages[locale].filterOn;

@@ -37,6 +37,10 @@ export type SkyObject = {
   distanceNote?: string | null;
   lightTravelEra?: string | null;
   lightTravelEraEn?: string | null;
+  /** Short phrase shown on the card. The long fields keep the parsec range and the uncertainty. */
+  lightTravelEraCard?: string | null;
+  lightTravelEraCardEn?: string | null;
+  captureNote?: string | null;
   captureDates?: string[];
   integrationText?: string | null;
   integrationTextEn?: string | null;
