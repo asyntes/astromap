@@ -604,6 +604,7 @@ html[lang='it'] .loc-en {
 .facts dd {
   margin: 0.15rem 0 0;
   font-size: 0.98rem;
+  overflow-wrap: anywhere;
 }
 
 .intro-catch {
@@ -1063,12 +1064,12 @@ html:not([lang='it']) .privacy-lang-btn[data-locale='en'],
   background: rgba(255, 255, 255, 0.4);
 }
 
-.mobile-sheet .photo-frame {
+.mobile-sheet .photo-block {
   margin-bottom: 1.25rem;
 }
 
-.mobile-sheet .photo-frame + h2 {
-  margin-top: 0;
+.mobile-sheet .photo-frame {
+  margin-bottom: 0;
 }
 
 .mobile-sheet-scroll {
@@ -1099,21 +1100,6 @@ html:not([lang='it']) .privacy-lang-btn[data-locale='en'],
   text-transform: uppercase;
 }
 
-.mobile-sheet-fact {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-.mobile-sheet-fact > span:not(.loc) {
-  display: block;
-  margin-bottom: 0.15rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
 .mobile-sheet .catalog-list {
   padding: 0;
 }
@@ -1133,7 +1119,8 @@ html:not([lang='it']) .privacy-lang-btn[data-locale='en'],
 
 .mobile-sheet .cat-name,
 .mobile-sheet h2,
-.mobile-sheet-fact {
+.mobile-sheet .facts dd,
+.mobile-sheet figcaption {
   overflow-wrap: anywhere;
 }
 

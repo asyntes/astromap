@@ -26,7 +26,12 @@ export type Copy = {
   distance: string;
   lightTravelEra: string;
   captured: string;
-  integration: string;
+  totalIntegration: string;
+  subExposure: string;
+  filter: string;
+  filterOn: string;
+  filterOff: string;
+  filterSolar: string;
   notRecorded: string;
   notApplicable: string;
   apparentPosition: string;
@@ -67,7 +72,12 @@ export const messages: Record<Locale, Copy> = {
     distance: 'Distance',
     lightTravelEra: 'Light-travel era',
     captured: 'Captured',
-    integration: 'Integration',
+    totalIntegration: 'Total integration',
+    subExposure: 'Sub exposure',
+    filter: 'Filter',
+    filterOn: 'Light-pollution (LP) filter',
+    filterOff: 'None',
+    filterSolar: 'Solar filter',
     notRecorded: 'Not recorded',
     notApplicable: 'Not applicable',
     apparentPosition: 'apparent position when the photo was taken',
@@ -107,7 +117,12 @@ export const messages: Record<Locale, Copy> = {
     distance: 'Distanza',
     lightTravelEra: 'Epoca della luce',
     captured: 'Riprese',
-    integration: 'Integrazione',
+    totalIntegration: 'Integrazione totale',
+    subExposure: 'Posa dei sub',
+    filter: 'Filtro',
+    filterOn: 'Anti-inquinamento luminoso (LP)',
+    filterOff: 'Nessuno',
+    filterSolar: 'Filtro solare',
     notRecorded: 'Non registrato',
     notApplicable: 'Non applicabile',
     apparentPosition: 'posizione apparente al momento dello scatto',
