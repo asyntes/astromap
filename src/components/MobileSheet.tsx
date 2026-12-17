@@ -2,16 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { placedObjects } from '@/src/lib/catalog';
-import {
-  displayParts,
-  formatDistance,
-  lightTravelEra,
-  matchesQuery,
-  photoAlt,
-} from '@/src/lib/display';
+import { displayParts, matchesQuery } from '@/src/lib/display';
 import { L, useI18n } from '@/src/lib/i18n';
 import { messages } from '@/src/lib/messages';
 import type { PlacedObject } from '@/src/lib/types';
+import { ObjectDetails } from './ObjectDetails';
 
 type Snap = 'peek' | 'half' | 'full';
 
@@ -131,33 +126,7 @@ export function MobileSheet({
                 <L en={messages.en.close} it={messages.it.close} />
               </button>
             </div>
-            {object.image && (
-              <button
-                type="button"
-                className="photo-frame"
-                onClick={() => onOpenImage(object.image as string, photoAlt(parts.label, parts.label, locale))}
-              >
-                <img src={object.image} alt={parts.label} decoding="async" />
-              </button>
-            )}
-            <h2>
-              <L en={displayParts(object, 'en').label} it={displayParts(object, 'it').label} />
-            </h2>
-            <p className="mobile-sheet-fact">
-              <span>
-                <L en={messages.en.distance} it={messages.it.distance} />
-              </span>
-              <L en={formatDistance(object, 'en')} it={formatDistance(object, 'it')} />
-            </p>
-            <p className="mobile-sheet-fact">
-              <span>
-                <L en={messages.en.lightTravelEra} it={messages.it.lightTravelEra} />
-              </span>
-              <L
-                en={lightTravelEra(object, 'en') || '—'}
-                it={lightTravelEra(object, 'it') || '—'}
-              />
-            </p>
+            <ObjectDetails object={object} titleId="object-panel-title" onOpenImage={onOpenImage} />
           </div>
         ) : (
           <div className="mobile-sheet-scroll">

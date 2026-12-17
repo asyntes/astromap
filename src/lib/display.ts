@@ -60,11 +60,40 @@ export function objectTypeLabel(object: SkyObject, locale: Locale): string | nul
   return text || null;
 }
 
-export function integrationLine(object: SkyObject, locale: Locale): string {
+function integrationSource(object: SkyObject, locale: Locale): string {
   const italian = object.integrationText?.trim() || '';
   const english = object.integrationTextEn?.trim() || '';
-  const text = locale === 'it' ? italian : english || italian;
-  return text || messages[locale].notRecorded;
+  return locale === 'it' ? italian : english || italian;
+}
+
+/** Duration of the stacked image, only when the log states it. Acquired time is not used once the log says the kept-frame integration was not determined. */
+export function totalIntegration(object: SkyObject, locale: Locale): string | null {
+  const text = integrationSource(object, locale);
+  if (!text || /non determinato|not determined/i.test(text)) return null;
+  const restack = text.match(/restack Siril (\d+ h \d+ min)/i) || text.match(/Siril restack (\d+ h \d+ min)/i);
+  if (restack) return restack[1];
+  const simple = text.match(/^(.+?) \(\d+ frame da \d+ s\)$/i) || text.match(/^(.+?) \(\d+ frames of \d+ s\)$/i);
+  return simple ? simple[1] : null;
+}
+
+/** Sub-frame lengths written in the integration log, such as "10 s" or "20 s · 10 s". */
+export function subExposure(object: SkyObject, locale: Locale): string | null {
+  const text = integrationSource(object, locale);
+  if (!text) return null;
+  const lengths: string[] = [];
+  for (const match of text.matchAll(/(?:da|of) (\d+) s/gi)) {
+    const label = `${match[1]} s`;
+    if (!lengths.includes(label)) lengths.push(label);
+  }
+  return lengths.length ? lengths.join(' · ') : null;
+}
+
+export function filterLabel(object: SkyObject, locale: Locale): string | null {
+  const value = object.lpFilter?.trim();
+  if (!value) return null;
+  if (/^on$/i.test(value)) return messages[locale].filterOn;
+  if (/^off$/i.test(value)) return messages[locale].filterOff;
+  return value;
 }
 
 function fixed(n: number, digits: number, locale: Locale): string {

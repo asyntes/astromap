@@ -41,6 +41,8 @@ export type SkyObject = {
   integrationText?: string | null;
   integrationTextEn?: string | null;
   integrationMinutes?: number | null;
+  /** Seestar light-pollution filter, recorded as "On" or "Off". */
+  lpFilter?: string | null;
   image?: string;
   additionalImages?: ExtraImage[];
 };
