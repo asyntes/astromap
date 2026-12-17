@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Header } from '@/src/components/Header';
 import { PrivacyNotice } from '@/src/components/PrivacyNotice';
 
-const description =
-  'Privacy notice for astromap by Asyntes. Informativa privacy di astromap di Asyntes.';
+const description = 'Privacy notice for astromap by Asyntes.';
 
 export const metadata: Metadata = {
   title: 'Privacy | Astromap by Asyntes',

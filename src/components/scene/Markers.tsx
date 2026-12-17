@@ -6,6 +6,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { AdditiveBlending, Vector3, type Group, type Mesh, type PerspectiveCamera } from 'three';
 import type { IntroState } from '@/src/lib/intro';
 import { markerColor, markerTitle } from '@/src/lib/display';
+import { L } from '@/src/lib/i18n';
 import { segment } from '@/src/lib/scale';
 import { placedObjects } from '@/src/lib/catalog';
 import type { PlacedObject } from '@/src/lib/types';
@@ -200,7 +201,7 @@ function Marker({
             onSelect(object.key);
           }}
         >
-          {markerTitle(object)}
+          <L en={markerTitle(object, 'en')} it={markerTitle(object, 'it')} />
         </button>
       </Html>
     </group>

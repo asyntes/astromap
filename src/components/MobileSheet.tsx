@@ -7,7 +7,10 @@ import {
   formatDistance,
   lightTravelEra,
   matchesQuery,
+  photoAlt,
 } from '@/src/lib/display';
+import { L, useI18n } from '@/src/lib/i18n';
+import { messages } from '@/src/lib/messages';
 import type { PlacedObject } from '@/src/lib/types';
 
 type Snap = 'peek' | 'half' | 'full';
@@ -39,6 +42,7 @@ export function MobileSheet({
   onClose: () => void;
   onOpenImage: (src: string, alt: string) => void;
 }) {
+  const { locale, t } = useI18n();
   const [snap, setSnap] = useState<Snap>('half');
   const [vh, setVh] = useState(800);
   const [topInset, setTopInset] = useState(0);
@@ -64,7 +68,7 @@ export function MobileSheet({
 
   const height = Math.max(120, snapHeight(snap, vh, topInset) - drag);
   const results = placedObjects.filter((item) => matchesQuery(item, query));
-  const parts = object ? displayParts(object) : null;
+  const parts = object ? displayParts(object, locale) : null;
 
   const finishDrag = (dy: number) => {
     setDrag(0);
@@ -86,12 +90,12 @@ export function MobileSheet({
 
   return (
     <div className="mobile-sheet-root">
-      <button type="button" className="mobile-sheet-backdrop" aria-label="Close panel" onClick={onClose} />
+      <button type="button" className="mobile-sheet-backdrop" aria-label={t.closePanel} onClick={onClose} />
       <section
         className={`mobile-sheet snap-${snap}`}
         style={{ height }}
         role="dialog"
-        aria-label={object ? parts?.label : 'Objects'}
+        aria-label={object ? parts?.label : t.objects}
       >
         <div
           className="mobile-sheet-handle"
@@ -121,72 +125,82 @@ export function MobileSheet({
           <div className="mobile-sheet-scroll">
             <div className="mobile-sheet-bar">
               <button type="button" className="text-link" onClick={onBack}>
-                Back
+                <L en={messages.en.back} it={messages.it.back} />
               </button>
               <button type="button" className="text-link" onClick={onClose}>
-                Close
+                <L en={messages.en.close} it={messages.it.close} />
               </button>
             </div>
             {object.image && (
               <button
                 type="button"
                 className="photo-frame"
-                onClick={() =>
-                  onOpenImage(
-                    object.image as string,
-                    `${parts.label}, photographed with a ZWO Seestar S50 Pro`,
-                  )
-                }
+                onClick={() => onOpenImage(object.image as string, photoAlt(parts.label, parts.label, locale))}
               >
                 <img src={object.image} alt={parts.label} decoding="async" />
               </button>
             )}
-            <h2>{parts.label}</h2>
+            <h2>
+              <L en={displayParts(object, 'en').label} it={displayParts(object, 'it').label} />
+            </h2>
             <p className="mobile-sheet-fact">
-              <span>Distance</span>
-              {formatDistance(object)}
+              <span>
+                <L en={messages.en.distance} it={messages.it.distance} />
+              </span>
+              <L en={formatDistance(object, 'en')} it={formatDistance(object, 'it')} />
             </p>
             <p className="mobile-sheet-fact">
-              <span>Light-travel era</span>
-              {lightTravelEra(object.lightTravelEra) || '—'}
+              <span>
+                <L en={messages.en.lightTravelEra} it={messages.it.lightTravelEra} />
+              </span>
+              <L
+                en={lightTravelEra(object, 'en') || '—'}
+                it={lightTravelEra(object, 'it') || '—'}
+              />
             </p>
           </div>
         ) : (
           <div className="mobile-sheet-scroll">
             <div className="mobile-sheet-bar">
-              <h2>Objects</h2>
+              <h2>
+                <L en={messages.en.objects} it={messages.it.objects} />
+              </h2>
               <button type="button" className="text-link" onClick={onClose}>
-                Close
+                <L en={messages.en.close} it={messages.it.close} />
               </button>
             </div>
             <label className="sr-only" htmlFor="mobile-object-search">
-              Search objects
+              <L en={messages.en.searchObjects} it={messages.it.searchObjects} />
             </label>
             <input
               id="mobile-object-search"
               className="search"
               type="search"
-              placeholder="Search objects"
+              placeholder={t.searchObjects}
               value={query}
               onChange={(event) => onQuery(event.target.value)}
               autoComplete="off"
             />
             <ul className="catalog-list">
-              {results.map((item) => {
-                const row = displayParts(item);
-                return (
-                  <li key={item.key}>
-                    <button type="button" onClick={() => onOpenObject(item.key)}>
-                      <span className="cat-name">{row.label}</span>
-                    </button>
-                  </li>
-                );
-              })}
+              {results.map((item) => (
+                <li key={item.key}>
+                  <button type="button" onClick={() => onOpenObject(item.key)}>
+                    <L
+                      className="cat-name"
+                      en={displayParts(item, 'en').label}
+                      it={displayParts(item, 'it').label}
+                    />
+                  </button>
+                </li>
+              ))}
             </ul>
-            {results.length === 0 && <p className="catalog-empty">No objects match.</p>}
+            {results.length === 0 && (
+              <p className="catalog-empty">
+                <L en={messages.en.noObjectsMatch} it={messages.it.noObjectsMatch} />
+              </p>
+            )}
             <p className="sheet-credit">
-              Photographed from my backyard in southern Italy with a ZWO Seestar S50 Pro. Distances use a
-              logarithmic scale.
+              <L en={messages.en.footerCredit} it={messages.it.footerCredit} />
             </p>
           </div>
         )}

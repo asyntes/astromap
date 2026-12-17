@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { findObject } from '@/src/lib/catalog';
+import { L } from '@/src/lib/i18n';
+import { messages } from '@/src/lib/messages';
 import type { FrameInsets } from './scene/SkyCanvas';
 import { Catalog } from './Catalog';
 import { MobileSheet } from './MobileSheet';
@@ -158,10 +160,7 @@ export function MapApp() {
       className={`app${selected ? ' has-panel' : ''}${catalogOpen && phase === 'live' ? ' has-catalog' : ''}${phase === 'intro' ? ' is-intro' : ''}`}
     >
       <p className="sr-only">
-        astromap by Asyntes. A three-dimensional map of deep-sky and solar-system objects photographed
-        with a ZWO Seestar S50 Pro. Each object sits at its real right ascension, declination and
-        distance. The radial scale is logarithmic. Drag to orbit, scroll or pinch to zoom, and use two
-        fingers to pan.
+        <L en={messages.en.srIntro} it={messages.it.srIntro} />
       </p>
       <div className="viewport" ref={mapRef}>
         {phase !== 'boot' && (
@@ -218,7 +217,7 @@ export function MapApp() {
               d="M4 6.5h2.2v2.2H4V6.5Zm4.2 0H20v2.2H8.2V6.5ZM4 11h2.2v2.2H4V11Zm4.2 0H20v2.2H8.2V11ZM4 15.5h2.2V17.7H4V15.5Zm4.2 0H20v2.2H8.2v-2.2Z"
             />
           </svg>
-          Objects
+          <L en={messages.en.objects} it={messages.it.objects} />
         </button>
       )}
       <Footer />
@@ -226,7 +225,7 @@ export function MapApp() {
         <>
           <div className="intro-catch" onClick={skip} aria-hidden="true" />
           <button type="button" className="skip-button" onClick={skip}>
-            Skip
+            <L en={messages.en.skip} it={messages.it.skip} />
           </button>
         </>
       )}

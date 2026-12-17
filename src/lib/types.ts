@@ -1,6 +1,7 @@
 export type ExtraImage = {
   path: string;
   caption?: string;
+  captionIt?: string;
   notionFile?: string;
 };
 
@@ -18,9 +19,14 @@ export type SkyObject = {
   displayName?: string;
   commonNameIt?: string;
   category?: string;
+  categoryEn?: string;
   objectType?: string;
+  objectTypeIt?: string;
   notionType?: string;
   constellation?: string | null;
+  /** Cleaner Italian label when `constellation` still carries a bilingual note. */
+  constellationIt?: string | null;
+  constellationEn?: string | null;
   solarSystem?: boolean;
   raDeg: number;
   decDeg: number;
@@ -30,8 +36,10 @@ export type SkyObject = {
   distanceText?: string | null;
   distanceNote?: string | null;
   lightTravelEra?: string | null;
+  lightTravelEraEn?: string | null;
   captureDates?: string[];
   integrationText?: string | null;
+  integrationTextEn?: string | null;
   integrationMinutes?: number | null;
   image?: string;
   additionalImages?: ExtraImage[];

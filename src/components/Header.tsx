@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useI18n } from '@/src/lib/i18n';
 
 type HeaderProps = {
   variant?: 'overlay' | 'solid';
@@ -9,6 +10,7 @@ type HeaderProps = {
 
 export function Header({ variant = 'overlay' }: HeaderProps) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const onPrivacy = pathname === '/privacy';
 
   return (
@@ -38,8 +40,8 @@ export function Header({ variant = 'overlay' }: HeaderProps) {
             href="https://github.com/asyntes/astromap"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Source on GitHub"
-            title="Source on GitHub"
+            aria-label={t.sourceOnGitHub}
+            title={t.sourceOnGitHub}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path

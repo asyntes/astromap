@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
-const CREDIT =
-  'Photographed from my backyard in southern Italy with a ZWO Seestar S50 Pro. Distances use a logarithmic scale.';
+import { L, useI18n } from '@/src/lib/i18n';
+import { messages } from '@/src/lib/messages';
 
 export function Footer() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -21,17 +21,23 @@ export function Footer() {
 
   return (
     <footer className="app-footer">
-      <p className="footer-copy">{CREDIT}</p>
+      <p className="footer-copy">
+        <L en={messages.en.footerCredit} it={messages.it.footerCredit} />
+      </p>
       <button
         type="button"
         className="footer-info"
-        aria-label="About this map"
+        aria-label={t.aboutThisMap}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
         i
       </button>
-      {open && <p className="footer-pop">{CREDIT}</p>}
+      {open && (
+        <p className="footer-pop">
+          <L en={messages.en.footerCredit} it={messages.it.footerCredit} />
+        </p>
+      )}
     </footer>
   );
 }

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { LocaleSync } from '@/src/lib/i18n';
+import { LOCALE_SCRIPT } from '@/src/lib/locale';
 import './globals.css';
 
 const siteUrl = new URL('https://astromap.asyntes.com');
@@ -64,8 +66,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_SCRIPT }} />
+        <LocaleSync />
+        {children}
+      </body>
     </html>
   );
 }
